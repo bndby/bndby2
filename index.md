@@ -1,7 +1,7 @@
 # Юрий Бондаренко {#about}
 
 URL: https://bnd.by/
-Описание: Фулстек-разработчик с 20-летним стажем, специализация на экосистеме React. Блог, документация, менторство, ссылки на GitHub и LinkedIn, резюме.
+Описание: Software Engineer с 20-летним стажем, специализация на экосистеме React. Блог, документация, менторство, ссылки на GitHub и LinkedIn, резюме.
 
 
 <div style="float: right; display: flex; gap: 8px">
@@ -11,7 +11,7 @@ URL: https://bnd.by/
   <script type="module" src="./auto-tanks.js"></script>
 </div>
 
-Fullstack-разработчик с 20-летним стажем в веб-разработке, специализируюсь на экосистеме React.
+Software Engineer с 20-летним стажем в веб-разработке, специализируюсь на экосистеме React.
 
 [:fontawesome-brands-github:&nbsp;Github](https://github.com/bndby) &nbsp;&nbsp;&nbsp; [:simple-codementor:&nbsp;GetMentor](https://getmentor.dev/mentor/iuriy-bondarenko-4234) &nbsp;&nbsp;&nbsp; [:fontawesome-regular-heart:&nbsp;Boosty](https://boosty.to/bndby) &nbsp;&nbsp;&nbsp; [:fontawesome-brands-linkedin:&nbsp;Linkedin](https://www.linkedin.com/in/bndby/) &nbsp;&nbsp;&nbsp; [:octicons-arrow-right-24:&nbsp;Резюме](./cv/index.md)
 
