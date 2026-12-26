@@ -547,3 +547,5 @@ async function translateWithFeedback(text: string, targetLanguage: string) {
 - <https://developers.cloudflare.com/agents/patterns/>
 
 </small>
+
+<small>Источник: <https://www.anthropic.com/engineering/building-effective-agents></small>

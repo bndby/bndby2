@@ -1,11 +1,14 @@
 ---
-title: Бондаренко Юрий
+title: Резюме
+description: Резюме Юрия Бондаренко, fullstack-разработчика. React и TypeScript, опыт в Lesta Games и Wargaming.
 hide:
     - navigation
     - footer
 ---
 
-# CV
+# Юрий Бондаренко {#resume}
+
+Резюме fullstack-разработчика
 
 **Fullstack-разработчик** (Javascript/Typescript)
 
@@ -18,7 +21,7 @@ hide:
 
 Fullstack-разработчик с 20+ годами в веб-разработке. Основная специализация: React/TypeScript, высоконагруженные UI, производительность и кроссплатформенные интерфейсы. Последние годы работаю в игровой индустрии (Lesta Games, Wargaming).
 
-## Профессиональный опыт
+## Профессиональный опыт {#experience}
 
 ### ![Lesta Games](./lesta.jpg){ width="28" height="28" class="nolightbox" align="absmiddle"} Lesta Games / <small>Август 2022 — настоящее время</small>
 
@@ -65,7 +68,7 @@ _Full-Stack разработчик_
 - Работа с крупными клиентами, legacy-системами и production-нагрузкой
 - Участие во всех этапах: от верстки и UI до backend-интеграций
 
-## Технические навыки
+## Технические навыки {#skills}
 
 - **Языки:** JavaScript (ES6+), TypeScript, Python, Node.js, PHP
 - **Frontend:** React, Vue, Angular, HTML5, CSS3, SCSS, PostCSS
@@ -74,14 +77,14 @@ _Full-Stack разработчик_
 - **Базы данных:** MySQL
 - **Дополнительно:** WAI-ARIA, адаптивная и кроссплатформенная разработка
 
-## Ключевые достижения
+## Ключевые достижения {#achievements}
 
 - UI-решения для крупных игровых проектов с миллионами пользователей
 - Опыт технического лидерства, менторинга и развития frontend-процессов
 - Open-source и публичные выступления по веб-разработке
 - Публикация npm-библиотеки (React hooks)
 
-## Образование
+## Образование {#education}
 
 **ВГУ им. П.М. Машерова** / <small>1999 — 2004</small>
 

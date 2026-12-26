@@ -1,5 +1,4 @@
 ---
-title: Юрий Бондаренко
 description: Фулстек-разработчик с 20-летним стажем, специализация на экосистеме React. Блог, документация, менторство, ссылки на GitHub и LinkedIn, резюме.
 hide:
     - toc
@@ -7,7 +6,7 @@ hide:
     - footer
 ---
 
-# Юрий Бондаренко
+# Юрий Бондаренко {#about}
 
 <div style="float: right; display: flex; gap: 8px">
   <auto-arkanoid size="180"></auto-arkanoid>
@@ -25,7 +24,7 @@ Fullstack-разработчик с 20-летним стажем в веб-ра�
   <script type="module" src="./auto-mario.js"></script>
 </div>
 
-## Стафф
+## Стафф {#projects}
 
 <div class="grid cards" markdown>
 
@@ -77,4 +76,4 @@ Fullstack-разработчик с 20-летним стажем в веб-ра�
 
 </div>
 
-## Переводы интересного
+## Переводы интересного {#translations}

@@ -10,7 +10,7 @@ slug: error-handling
 
 # Современные способы обработки ошибок в TypeScript: от try/catch к Result
 
-Традиционный `try/catch` в TypeScript часто приводит к "пирамидам смерти", скрытым ошибкам и сложностям с тестами. Рассмотрим 4 современных подхода: обёртки промисов, Result/Either, глобальные хэндлеры и комбинированный стек с Sentry.[^1][^2][^3]
+Традиционный `try/catch` в TypeScript часто приводит к "пирамидам смерти", скрытым ошибкам и сложностям с тестами. Рассмотрим 4 современных подхода: обёртки промисов, Result/Either, глобальные хэндлеры и комбинированный стек с Sentry.[^1][^2]
 
 <!-- more -->
 
@@ -63,7 +63,7 @@ if (err) {
 - Нет типизации конкретных ошибок
 - Много `if (err)` проверок
 
-**Когда использовать:** Быстрый рефакторинг legacy-кода.[^4][^5]
+**Когда использовать:** Быстрый рефакторинг legacy-кода.[^3][^4]
 
 ## 2. Result/Either (ошибка как значение)
 
@@ -115,7 +115,7 @@ profile.ok ? setData(profile.value) : toast.error(profile.error.message);
 - Изменение сигнатур всех функций
 - Нужны type guards для union ошибок
 
-**Когда использовать:** Enterprise React/TS проекты >10k строк.[^6][^7][^8]
+**Когда использовать:** Enterprise React/TS проекты >10k строк.[^5][^6][^7]
 
 ## 3. Глобальные хэндлеры + минимальный try/catch
 
@@ -169,7 +169,7 @@ async function activateUser(email: string) {
 - `unknown` тип в catch
 - Тесты требуют `mockRejectedValue`
 
-**Когда использовать:** Команды с mixed skill level.[^9]
+**Когда использовать:** Команды с mixed skill level.[^8]
 
 ## Сравнение подходов
 
@@ -263,36 +263,39 @@ function useUserProfile(id: string) {
 
 **Result/Either** — золотой стандарт для новых TS проектов: предсказуемость + производительность. **Глобальные хэндлеры + Sentry** — для телеметрии и legacy. **to()** — промежуточный шаг миграции.
 
-Выбор зависит от размера команды и проекта: для соло-разработки хватит `to()` + Sentry, для enterprise — полноценный Result с доменными ошибками.[^10][^3]
+Выбор зависит от размера команды и проекта: для соло-разработки хватит `to()` + Sentry, для enterprise — полноценный Result с доменными ошибками.[^2]
 
-**Бонус:** готовый Result репозиторий — [neverthrow](https://www.npmjs.com/package/neverthrow) или мой gist с примерами выше. Пробуй на pet-проекте![^11][^12] <span style="display:none">[^13][^14]</span>
+**Бонус:** готовый Result репозиторий — [neverthrow](https://www.npmjs.com/package/neverthrow) или мой gist с примерами выше. Пробуй на pet-проекте![^9][^10]
 
-<div align="center">⁂</div>
+## Источники
 
-[^1]: interests.programming_error_handling
+- [swyx: Errors are not exceptional](https://dev.to/swyx/errors-are-not-exceptional-1g0b)
+- [Reddit: Why do many prefer error as value over exceptions?](https://www.reddit.com/r/SoftwareEngineering/comments/1feb20n/why_do_many_prefer_error_as_value_over_exceptions/)
+- [Brian Schiller: The best TS Result](https://brianschiller.com/blog/2025/02/07/the-best-ts-result/)
+- [Richard Shaju: Stop using try/catch](https://dev.to/richardshaju/stop-using-try-catch-a-better-way-to-handle-errors-in-javascript-14cm)
+- [jimjja: Error handling without try/catch blocks](https://dev.to/jimjja/error-handling-without-try-catch-blocks-4kok)
+- [Dennis O'Keeffe: Creating a Result type in TypeScript](https://blog.dennisokeeffe.com/blog/2024-07-14-creating-a-result-type-in-typescript)
+- [typescript-result: Handling errors](https://www.typescript-result.dev/handling-errors)
+- [Khalil Stemmler: Functional error handling](https://khalilstemmler.com/articles/enterprise-typescript-nodejs/functional-error-handling/)
+- [Rayologist/Result-Type](https://github.com/Rayologist/Result-Type)
+- [haideralsh/ts-result](https://github.com/haideralsh/ts-result)
 
-[^2]: https://dev.to/swyx/errors-are-not-exceptional-1g0b
+[^1]: https://dev.to/swyx/errors-are-not-exceptional-1g0b
 
-[^3]: https://www.reddit.com/r/SoftwareEngineering/comments/1feb20n/why_do_many_prefer_error_as_value_over_exceptions/
+[^2]: https://www.reddit.com/r/SoftwareEngineering/comments/1feb20n/why_do_many_prefer_error_as_value_over_exceptions/
 
-[^4]: https://brianschiller.com/blog/2025/02/07/the-best-ts-result/
+[^3]: https://brianschiller.com/blog/2025/02/07/the-best-ts-result/
 
-[^5]: https://dev.to/richardshaju/stop-using-try-catch-a-better-way-to-handle-errors-in-javascript-14cm
+[^4]: https://dev.to/richardshaju/stop-using-try-catch-a-better-way-to-handle-errors-in-javascript-14cm
 
-[^6]: https://dev.to/jimjja/error-handling-without-try-catch-blocks-4kok
+[^5]: https://dev.to/jimjja/error-handling-without-try-catch-blocks-4kok
 
-[^7]: https://blog.dennisokeeffe.com/blog/2024-07-14-creating-a-result-type-in-typescript
+[^6]: https://blog.dennisokeeffe.com/blog/2024-07-14-creating-a-result-type-in-typescript
 
-[^8]: https://www.typescript-result.dev/handling-errors
+[^7]: https://www.typescript-result.dev/handling-errors
 
-[^9]: https://khalilstemmler.com/articles/enterprise-typescript-nodejs/functional-error-handling/
+[^8]: https://khalilstemmler.com/articles/enterprise-typescript-nodejs/functional-error-handling/
 
-[^10]: interests.programming.javascript_error_handling
+[^9]: https://github.com/Rayologist/Result-Type
 
-[^11]: https://www.perplexity.ai/search/3678f7af-62c3-47d4-aea6-e7a6aa5065a4
-
-[^12]: https://www.perplexity.ai/search/04f63c72-29c3-4046-a2cc-08fd8dcb8ed0
-
-[^13]: https://github.com/Rayologist/Result-Type
-
-[^14]: https://github.com/haideralsh/ts-result
+[^10]: https://github.com/haideralsh/ts-result
