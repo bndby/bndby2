@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Юрий Бондаренко</title>
+    <link>https://bnd.by/</link>
+    <description>Переводы и заметки Юрия Бондаренко о веб-разработке.</description>
+    <language>ru</language>
+    <lastBuildDate>Sat, 26 Dec 2026 16:26:11 +0000</lastBuildDate>
+    <item>
+      <title>Словарь ИИ-кодинга</title>
+      <link>https://bnd.by/docs/ai/ai-coding-dictionary/</link>
+      <guid>https://bnd.by/docs/ai/ai-coding-dictionary/</guid>
+      <description>Словарь терминов ИИ-кодинга простым языком — модель, сессии, инструменты, сбои, передачи и рабочие паттерны. Перевод AI Coding Dictionary Мэтта Покока.</description>
+      <pubDate>Sat, 26 Sep 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Основы больших языковых моделей</title>
+      <link>https://bnd.by/docs/ai/llm-fundamentals/</link>
+      <guid>https://bnd.by/docs/ai/llm-fundamentals/</guid>
+      <description>Сводный перевод курса Matt Pocock: сообщения и системные промпты, токены, контекстное окно, инструменты, агенты и рабочие процессы.</description>
+      <pubDate>Sat, 26 Sep 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>10 паттернов обработки ошибок в JavaScript, которые действительно важны</title>
+      <link>https://bnd.by/docs/js/10-javascript-error-handling-patterns/</link>
+      <guid>https://bnd.by/docs/js/10-javascript-error-handling-patterns/</guid>
+      <description>Десять паттернов обработки ошибок в JavaScript: от try/catch и собственных классов до React Error Boundaries и аварийных обработчиков процесса.</description>
+      <pubDate>Sat, 26 Sep 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Ошибки, трейсы, логи и метрики: когда что брать и что логировать</title>
+      <link>https://bnd.by/docs/tools/errors-traces-logs-metrics/</link>
+      <guid>https://bnd.by/docs/tools/errors-traces-logs-metrics/</guid>
+      <description>Когда брать ошибку, трейс, лог или метрику, и что именно писать в логи, чтобы по ним можно было отладить прод без нового деплоя.</description>
+      <pubDate>Sat, 26 Sep 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Figma Code Connect — подробное руководство</title>
+      <link>https://bnd.by/docs/ai/figma-code-connect/</link>
+      <guid>https://bnd.by/docs/ai/figma-code-connect/</guid>
+      <description>Code Connect связывает компоненты из вашей кодовой базы с компонентами в файлах Figma и показывает в Dev Mode актуальные фрагменты кода</description>
+      <pubDate>Thu, 30 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Proxy и Reflect</title>
+      <link>https://bnd.by/docs/js/proxy-and-reflect/</link>
+      <guid>https://bnd.by/docs/js/proxy-and-reflect/</guid>
+      <description>Разбираемся, как Proxy перехватывает операции над объектами, как работают ловушки и Proxy.revocable, а также как Reflect помогает сохранять инварианты JavaScript.</description>
+      <pubDate>Sat, 25 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Сделайте дизайн-систему доступной для LLM</title>
+      <link>https://bnd.by/docs/ai/llm-design-systems/</link>
+      <guid>https://bnd.by/docs/ai/llm-design-systems/</guid>
+      <description>LLM отклоняются от системы, выдумывают токены и начинают каждый сеанс с нуля. Вот как передать дизайн-систему ИИ-агентам, чтобы они перестали гадать</description>
+      <pubDate>Wed, 22 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Temporal Книга рецептов</title>
+      <link>https://bnd.by/docs/js/temporal-cookbook/</link>
+      <guid>https://bnd.by/docs/js/temporal-cookbook/</guid>
+      <description>Практическая книга рецептов по JavaScript Temporal: даты, время, часовые пояса, календари и типовые операции с примерами кода.</description>
+      <pubDate>Tue, 21 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Инжиниринг harness-систем для самоулучшения</title>
+      <link>https://bnd.by/docs/ai/harness/</link>
+      <guid>https://bnd.by/docs/ai/harness/</guid>
+      <description>Технический обзор harness-инжиниринга для рекурсивного самоулучшения ИИ: паттерны проектирования, методы оптимизации и ключевые открытые проблемы.</description>
+      <pubDate>Tue, 07 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Web Components для начинающих: подробный туториал</title>
+      <link>https://bnd.by/docs/js/web-components-tutorial/</link>
+      <guid>https://bnd.by/docs/js/web-components-tutorial/</guid>
+      <description>Подробный практический туториал по Web Components для начинающих: Custom Elements, Shadow DOM, атрибуты и свойства, lifecycle callbacks, кастомные события и сборка собственного dropdown-компонента.</description>
+      <pubDate>Mon, 06 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>React-библиотеки на 2026 год</title>
+      <link>https://bnd.by/docs/react/react-libraries-2026/</link>
+      <guid>https://bnd.by/docs/react/react-libraries-2026/</guid>
+      <description>Подборка важных библиотек и инструментов React-экосистемы: от старта проекта и роутинга до форм, тестов, хостинга, авторизации и сопутствующих задач.</description>
+      <pubDate>Sun, 28 Jun 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Как пометить React-компонент как устаревший с помощью перегрузок TypeScript</title>
+      <link>https://bnd.by/docs/react/deprecating-a-react-component-using-typescript-overload/</link>
+      <guid>https://bnd.by/docs/react/deprecating-a-react-component-using-typescript-overload/</guid>
+      <description>Как пометить старую версию React-компонента как устаревшую с помощью перегрузок TypeScript и оставить единый API для зависимых пакетов.</description>
+      <pubDate>Mon, 22 Jun 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Изучаем ИИ</title>
+      <link>https://bnd.by/docs/ai/learn-ai/</link>
+      <guid>https://bnd.by/docs/ai/learn-ai/</guid>
+      <description>Курс по искусственному интеллекту для веб-разработчиков.</description>
+      <pubDate>Fri, 22 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Экспериментальный полифилл для Prompt API</title>
+      <link>https://bnd.by/docs/ai/prompt-api-polyfill/</link>
+      <guid>https://bnd.by/docs/ai/prompt-api-polyfill/</guid>
+      <description>Prompt API в Chrome позволяет взаимодействовать с LLM через высокоуровневый браузерный API window.LanguageModel. Однако поддержка пока ограничена, а реализация остается сложным процессом</description>
+      <pubDate>Mon, 18 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Устанавливайте веб-приложения с новым HTML-элементом install</title>
+      <link>https://bnd.by/docs/pwa/install-element-ot/</link>
+      <guid>https://bnd.by/docs/pwa/install-element-ot/</guid>
+      <description>Для установки веб-приложений всегда требовался JavaScript. Когда вы используете событие beforeinstallprompt, весь процесс установки живет в скрипте. Новый элемент install меняет это: добавьте на страницу один HTML-элемент, и браузер сам отрисует надежную кнопку установки без JavaScript</description>
+      <pubDate>Mon, 18 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Built-in AI в Chrome: как использовать встроенные AI API в реальных веб‑приложениях</title>
+      <link>https://bnd.by/docs/ai/ai-api-v-brauzere/</link>
+      <guid>https://bnd.by/docs/ai/ai-api-v-brauzere/</guid>
+      <description>Подробный разбор встроенных AI API в Chrome: архитектура, ограничения, рабочие шаблоны и практические примеры.</description>
+      <pubDate>Mon, 11 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Async React: создание неблокирующих UI с useTransition и useActionState</title>
+      <link>https://bnd.by/docs/react/async-react-non-blocking-ui/</link>
+      <guid>https://bnd.by/docs/react/async-react-non-blocking-ui/</guid>
+      <description>Async React в React 19: как useTransition и useActionState помогают строить неблокирующие и предсказуемые интерфейсы.</description>
+      <pubDate>Mon, 11 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Что на самом деле нового в JavaScript (и что будет дальше)</title>
+      <link>https://bnd.by/docs/js/whats-new-in-js/</link>
+      <guid>https://bnd.by/docs/js/whats-new-in-js/</guid>
+      <description>ES2025 уже вышел, ES2026 почти финализирован. Полный разбор новых возможностей JavaScript, того, что уже можно использовать в проде, и того, что скоро появится.</description>
+      <pubDate>Sun, 10 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Основы квантовых алгоритмов</title>
+      <link>https://bnd.by/docs/%D0%BA%D0%B2%D0%B0%D0%BD%D1%82/fundamentals-of-quantum-algorithms/</link>
+      <guid>https://bnd.by/docs/%D0%BA%D0%B2%D0%B0%D0%BD%D1%82/fundamentals-of-quantum-algorithms/</guid>
+      <description>Узнайте, как квантовые компьютеры могут эффективно решать задачи, включая поиск и факторизацию, быстрее классических компьютеров.</description>
+      <pubDate>Mon, 04 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Основы квантовой информации</title>
+      <link>https://bnd.by/docs/%D0%BA%D0%B2%D0%B0%D0%BD%D1%82/basics-of-quantum-information/</link>
+      <guid>https://bnd.by/docs/%D0%BA%D0%B2%D0%B0%D0%BD%D1%82/basics-of-quantum-information/</guid>
+      <description>Узнайте о квантовых состояниях, проективных измерениях и унитарных операциях; квантовых схемах; о том, как запутанность делает возможной квантовую телепортацию, и многом другом.</description>
+      <pubDate>Sat, 02 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Как убрать адресную строку в Trusted Web Activity</title>
+      <link>https://bnd.by/docs/pwa/remove-adress-line-twa/</link>
+      <guid>https://bnd.by/docs/pwa/remove-adress-line-twa/</guid>
+      <description>Как убрать адресную строку в Trusted Web Activity через корректную настройку Digital Asset Links</description>
+      <pubDate>Mon, 13 Apr 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Начните давать имена функциям в useEffect и потом скажете себе спасибо</title>
+      <link>https://bnd.by/docs/react/name-your-effects/</link>
+      <guid>https://bnd.by/docs/react/name-your-effects/</guid>
+      <description>Примерно год назад я начал давать имена функциям внутри useEffect. Это изменило то, как я читаю компоненты, как отлаживаю их и в итоге как вообще их структурирую.</description>
+      <pubDate>Tue, 07 Apr 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Разбираемся в Spec-Driven Development: Kiro, spec-kit и Tessl</title>
+      <link>https://bnd.by/docs/ai/sdd-3-tools/</link>
+      <guid>https://bnd.by/docs/ai/sdd-3-tools/</guid>
+      <description>Сравнение Kiro, spec-kit и Tessl: уровни SDD, сильные стороны и ограничения в реальной разработке.</description>
+      <pubDate>Fri, 27 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Создание пуленепробиваемых React-компонентов</title>
+      <link>https://bnd.by/docs/react/build-bulletproof-react-components/</link>
+      <guid>https://bnd.by/docs/react/build-bulletproof-react-components/</guid>
+      <description>Практические советы по созданию устойчивых и надёжных React-компонентов, которые работают в разных средах и сценариях</description>
+      <pubDate>Wed, 25 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Подключите любое React-приложение к MCP-серверу в три строки кода</title>
+      <link>https://bnd.by/docs/ai/connect-any-react-application-to-an-mcp-server/</link>
+      <guid>https://bnd.by/docs/ai/connect-any-react-application-to-an-mcp-server/</guid>
+      <description>Как подключить React-приложение к удалённому MCP-серверу в три строки кода с помощью use-mcp и использовать AI Playground с открытым исходным кодом для тестирования и отладки интеграций.</description>
+      <pubDate>Sat, 21 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Ошибки как значения в TypeScript</title>
+      <link>https://bnd.by/docs/js/errore/</link>
+      <guid>https://bnd.by/docs/js/errore/</guid>
+      <description>Ошибки как значения в TypeScript: Без обёрток. Без исключений. Только объединения типов</description>
+      <pubDate>Wed, 18 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Agent Skills</title>
+      <link>https://bnd.by/docs/ai/agent-skills/</link>
+      <guid>https://bnd.by/docs/ai/agent-skills/</guid>
+      <description>Agent Skills — это легковесный открытый формат для расширения возможностей ИИ-агентов с помощью специализированных знаний и рабочих процессов.</description>
+      <pubDate>Sun, 08 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Руководство по GritQL</title>
+      <link>https://bnd.by/docs/tools/gritql-tutorial/</link>
+      <guid>https://bnd.by/docs/tools/gritql-tutorial/</guid>
+      <description>GritQL — язык запросов для поиска и исправления исходного кода с семантикой, похожей на SQL и другие декларативные языки запросов.</description>
+      <pubDate>Sun, 25 Jan 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Базовый туториал по MathJax и краткий справочник</title>
+      <link>https://bnd.by/docs/js/mathjax/</link>
+      <guid>https://bnd.by/docs/js/mathjax/</guid>
+      <description>Базовый туториал по MathJax и краткий справочник</description>
+      <pubDate>Fri, 16 Jan 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Что нового в Next.js 16</title>
+      <link>https://bnd.by/docs/react/whats-new-in-nextjs-16/</link>
+      <guid>https://bnd.by/docs/react/whats-new-in-nextjs-16/</guid>
+      <description>Асинхронные параметры, Turbopack по умолчанию и стабилизация экспериментальных функций</description>
+      <pubDate>Thu, 25 Dec 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Современные способы обработки ошибок в TypeScript: от try/catch к Result</title>
+      <link>https://bnd.by/docs/js/error-handling/</link>
+      <guid>https://bnd.by/docs/js/error-handling/</guid>
+      <description>Современные способы обработки ошибок в TypeScript: от try/catch к Result</description>
+      <pubDate>Tue, 23 Dec 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Представляем RSC Explorer</title>
+      <link>https://bnd.by/docs/react/introducing-rsc-explorer/</link>
+      <guid>https://bnd.by/docs/react/introducing-rsc-explorer/</guid>
+      <description>Протокол RSC — это формат, в котором React-деревья (и расширенный вариант JSON) сериализуются и десериализуются React. React предоставляет инструменты записи и чтения для протокола RSC, которые версионируются и развиваются синхронно друг с другом</description>
+      <pubDate>Mon, 22 Dec 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Использование View Transition API</title>
+      <link>https://bnd.by/docs/css/using-transition-api/</link>
+      <guid>https://bnd.by/docs/css/using-transition-api/</guid>
+      <description>В этой статье объясняется теория работы View Transition API, как создавать переходы представлений и настраивать анимации переходов, а также как управлять активными переходами</description>
+      <pubDate>Tue, 16 Dec 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Простой гайд по View Transitions</title>
+      <link>https://bnd.by/docs/css/view-transitions/</link>
+      <guid>https://bnd.by/docs/css/view-transitions/</guid>
+      <description>Руководство по View Transitions в CSS для начинающих</description>
+      <pubDate>Mon, 15 Dec 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Создаем свой роутер</title>
+      <link>https://bnd.by/docs/js/build-your-own-router/</link>
+      <guid>https://bnd.by/docs/js/build-your-own-router/</guid>
+      <description>как можно с помощью чистого JavaScript и стандартных браузерных API сделать простой SPA-роутер</description>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Создание эффективных агентов</title>
+      <link>https://bnd.by/docs/ai/building-effective-agents/</link>
+      <guid>https://bnd.by/docs/ai/building-effective-agents/</guid>
+      <description>Практическое руководство по созданию эффективных AI-агентов на основе больших языковых моделей.</description>
+      <pubDate>Sat, 18 Oct 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Создание MCP‑сервера</title>
+      <link>https://bnd.by/docs/ai/build-mcp-server/</link>
+      <guid>https://bnd.by/docs/ai/build-mcp-server/</guid>
+      <description>Начните создавать собственный сервер для использования в Claude for Desktop и других клиентах.</description>
+      <pubDate>Thu, 16 Oct 2025 00:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>
