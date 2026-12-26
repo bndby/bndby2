@@ -11,9 +11,17 @@ URL: https://bnd.by/docs/ai/building-effective-agents/
 
 Перевод Юрия Бондаренко. Источники: [https://www.anthropic.com/engineering/building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents), [https://developers.cloudflare.com/agents/patterns/](https://developers.cloudflare.com/agents/patterns/). Дата публикации: 2025-10-18.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Anthropic добавила примечание: ландшафт инструментов изменился с декабря 2024 года, и текущий подход описан в материалах про Claude Managed Agents. В списке фреймворков теперь Claude Agent SDK и Strands Agents SDK, ссылка на cookbook обновлена. В примерах кода Cloudflare модели заменены на `gpt-6.2-sol` и `gpt-6-luna`, ссылка на AI SDK ведёт на ai-sdk.dev.
+
 !!!example "Примеры кода"
 
-    В примерах кода используется [AI SDK](https://sdk.vercel.ai/docs/foundations/agents), работающий в  [Durable Objects](https://developers.cloudflare.com/durable-objects).
+    В примерах кода используется [AI SDK](https://ai-sdk.dev/docs/foundations/agents), работающий в  [Durable Objects](https://developers.cloudflare.com/durable-objects).
+
+!!! note "Примечание"
+
+    Многое из ландшафта инструментов, описанного в этом посте, изменилось с декабря 2024 года. Текущий подход Anthropic описан в материале [о том, как они построили Claude Managed Agents](https://www.anthropic.com/engineering/managed-agents) и в [документации Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview).
 
 За последний год мы работали с десятками команд, создающих агентов на основе больших языковых моделей (LLM) в различных отраслях. Последовательно, наиболее успешные реализации не использовали сложные фреймворки или специализированные библиотеки. Вместо этого они строились с использованием простых, компонуемых паттернов.
 
@@ -38,8 +46,8 @@ URL: https://bnd.by/docs/ai/building-effective-agents/
 
 Существует множество фреймворков, которые упрощают реализацию агентных систем, включая:
 
-- [LangGraph](https://langchain-ai.github.io/langgraph/) от LangChain;
-- [AI Agent framework](https://aws.amazon.com/bedrock/agents/) от Amazon Bedrock;
+- [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview);
+- [Strands Agents SDK](https://strandsagents.com/latest/) от AWS;
 - [Rivet](https://rivet.ironcladapp.com/) — конструктор рабочих процессов LLM с графическим интерфейсом перетаскивания; и
 - [Vellum](https://www.vellum.ai/) — еще один графический инструмент для создания и тестирования сложных рабочих процессов.
 
@@ -47,7 +55,7 @@ URL: https://bnd.by/docs/ai/building-effective-agents/
 
 Мы предлагаем разработчикам начинать с прямого использования API LLM: многие паттерны можно реализовать всего в несколько строк кода. Если вы все же используете фреймворк, убедитесь, что понимаете базовый код. Неправильные предположения о том, что происходит под капотом, являются распространенным источником ошибок клиентов.
 
-Смотрите нашу [кулинарную книгу](https://github.com/anthropics/anthropic-cookbook/tree/main/patterns/agents) для примеров реализаций.
+Смотрите нашу [кулинарную книгу](https://platform.claude.com/cookbook/patterns-agents-basic-workflows) для примеров реализаций.
 
 ## Строительные блоки, рабочие процессы и агенты
 
@@ -82,7 +90,7 @@ import { generateText, generateObject } from 'ai';
 import { z } from 'zod';
 
 export default async function generateMarketingCopy(input: string) {
-    const model = openai('gpt-4o');
+    const model = openai('gpt-6.2-sol');
 
     // First step: Generate marketing copy
     const { text: copy } = await generateText({
@@ -147,7 +155,7 @@ import { generateObject, generateText } from 'ai';
 import { z } from 'zod';
 
 async function handleCustomerQuery(query: string) {
-    const model = openai('gpt-4o');
+    const model = openai('gpt-6.2-sol');
 
     // First step: Classify the query type
     const { object: classification } = await generateObject({
@@ -171,8 +179,8 @@ async function handleCustomerQuery(query: string) {
     const { text: response } = await generateText({
         model:
             classification.complexity === 'simple'
-                ? openai('gpt-4o-mini')
-                : openai('o1-mini'),
+                ? openai('gpt-6-luna')
+                : openai('gpt-6.2-sol'),
         system: {
             general:
                 'You are an expert customer service agent handling general inquiries.',
@@ -214,7 +222,7 @@ import { z } from 'zod';
 
 // Example: Parallel code review with multiple specialized reviewers
 async function parallelCodeReview(code: string) {
-    const model = openai('gpt-4o');
+    const model = openai('gpt-6.2-sol');
 
     // Run parallel reviews
     const [securityReview, performanceReview, maintainabilityReview] =
@@ -328,7 +336,7 @@ async function implementFeature(featureRequest: string) {
             }[file.changeType];
 
             const { object: change } = await generateObject({
-                model: openai('gpt-4o'),
+                model: openai('gpt-6.2-sol'),
                 schema: z.object({
                     explanation: z.string(),
                     code: z.string(),
@@ -380,7 +388,7 @@ async function translateWithFeedback(text: string, targetLanguage: string) {
 
     // Initial translation
     const { text: translation } = await generateText({
-        model: openai('gpt-4o-mini'), // use small model for first attempt
+        model: openai('gpt-6-luna'), // use small model for first attempt
         system: 'You are an expert literary translator.',
         prompt: `Translate this text to ${targetLanguage}, preserving tone and cultural nuances:
     ${text}`,
@@ -392,7 +400,7 @@ async function translateWithFeedback(text: string, targetLanguage: string) {
     while (iterations < MAX_ITERATIONS) {
         // Evaluate current translation
         const { object: evaluation } = await generateObject({
-            model: openai('gpt-4o'), // use a larger model to evaluate
+            model: openai('gpt-6.2-sol'), // use a larger model to evaluate
             schema: z.object({
                 qualityScore: z.number().min(1).max(10),
                 preservesTone: z.boolean(),
@@ -426,7 +434,7 @@ async function translateWithFeedback(text: string, targetLanguage: string) {
 
         // Generate improved translation based on feedback
         const { text: improvedTranslation } = await generateText({
-            model: openai('gpt-4o'), // use a larger model
+            model: openai('gpt-6.2-sol'), // use a larger model
             system: 'You are an expert literary translator.',
             prompt: `Improve this translation based on the following feedback:
       ${evaluation.specificIssues.join('\n')}

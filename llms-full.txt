@@ -185,6 +185,10 @@ URL: https://bnd.by/docs/ai/ai-coding-dictionary/
 
 Перевод Юрия Бондаренко. Источники: [https://www.aihero.dev/ai-coding-dictionary](https://www.aihero.dev/ai-coding-dictionary), [https://github.com/mattpocock/dictionary-of-ai-coding](https://github.com/mattpocock/dictionary-of-ai-coding). Дата публикации: 2026-09-26.
 
+!!! info "обновление от 26 декабря 2026"
+
+    В словарь добавлен термин Home Repo: общий репозиторий навыков, AGENTS.md и документации, из которого агент открывает остальные репозитории. В описании указателя контекста теперь упомянуты строки AGENTS.md домашнего репозитория.
+
 Кодинг с ИИ легко принять за занятие только для специалистов. Необъяснённый жаргон. Странные сбои. Счета, которые не сходятся с объёмом работы.
 
 На деле базовые правила игры можно выучить за один день. После этого работа перестаёт быть угадайкой.
@@ -1169,7 +1173,7 @@ Harness следит, насколько полно окно. Когда оно 
 
 ## Память и направление {#memory}
 
-Шесть терминов о том, как агент помнит между сессиями и как не забивать окно.
+Семь терминов о том, как агент помнит между сессиями и как не забивать окно.
 
 ### Система памяти {#memory-system}
 
@@ -1225,7 +1229,7 @@ Harness следит, насколько полно окно. Когда оно 
 
 Чтобы указатель работал, нужны две части: стабильный путь и достаточно описания, чтобы агент понял, когда по нему стоит идти. Голый путь — указатель, следовать которому у агента нет причины; «см. `internal/deploy.md`» без намёка, что внутри, пропускает сессия, которой это было нужно. Пишите строку так, чтобы она совпадала с тем, как задачи являются: «релиз, деплой или откат — сначала прочитай `internal/deploy.md`».
 
-Указатели повсюду, стоит присмотреться: строки в AGENTS.md, описания [навыков](#skill) (harness грузит описание, тело навыка ждёт за ним), имена файлов в листинге каталога, ссылки между документами.
+Указатели повсюду, стоит присмотреться: строки в AGENTS.md, описания [навыков](#skill) (harness грузит описание, тело навыка ждёт за ним), имена файлов в листинге каталога, ссылки между документами, строки в AGENTS.md [домашнего репозитория](#home-repo), которые называют каждый из остальных ваших репозиториев.
 
 Указатель может также привязать [вторичный источник](#secondary-source) обратно к [первичному](#primary-source), из которого тот выведен: сводка компактизации называет исходный транскрипт, документ называет исходный файл, который описывает. Потери вторичного источника становятся восстановимыми: когда сводки оказывается мало, агент идёт по указателю и читает оригинал, а не работает из того, что сводка сохранила.
 
@@ -1272,6 +1276,31 @@ Harness следит, насколько полно окно. Когда оно 
 «Результаты grep раздувают мой контекст.»
 
 «Породите субагента на поиск: он сожжёт своё контекстное окно на шуме и вернёт два пути файлов, которые вам на самом деле нужны.»
+
+### Домашний репозиторий {#home-repo}
+
+**Home Repo.** Репозиторий, в котором лежат ваши [навыки](#skill), [AGENTS.md](#agentsmd) и общие документы и который указывает на остальные ваши репозитории. Вы запускаете [агента](#agent) в Home Repo, и он открывает или клонирует другие репозитории, когда задача этого требует.
+
+Когда проект охватывает несколько репозиториев, агент, запущенный в одном из них, видит только этот репозиторий. В каждом репозитории появляется своя копия навыков и настройки агента, копии расходятся, а [гриллинг](#grilling) функции, которая пересекает репозитории, идёт без общей картины. Home Repo хранит одну копию общего материала, и [сессии](#session) начинаются там, а не внутри одного репозитория.
+
+| Живёт в Home Repo | Остаётся в каждом репозитории |
+| --- | --- |
+| Навыки, которые используются в нескольких репозиториях | Код репозитория |
+| AGENTS.md с указателем на каждый репозиторий | Свой AGENTS.md, команды сборки и тестов |
+| Общие документы: стандарты кода, глоссарий, решения на уровне системы | Документы только об этом репозитории |
+| Инструменты, например CLI, который подключает агента к внешним сервисам | |
+
+Каждый указатель — это [указатель контекста](#context-pointer): одна строка с именем репозитория, местом на диске и адресом, откуда его клонировать, если репозитория нет. Около 20 репозиториев так работают нормально. При нескольких сотнях один указатель на репозиторий — слишком много, чтобы агент мог выбрать, поэтому указывайте на один файл на область бизнеса и перечисляйте репозитории этой области в нём ([прогрессивное раскрытие](#progressive-disclosure)). При тысячах репозиториев у навыков достаточно потребителей, и лучше подходит маркетплейс навыков.
+
+Home Repo заменяет монорепозиторий, когда монорепозиторий недоступен: когда вы смешиваете публичные и приватные репозитории или когда команда не примет монорепозиторий. Для команды Home Repo — то, чем вы делитесь. В [фабрике ПО](#software-factory) Home Repo помещается в [песочницу](#sandbox) и клонирует остальные репозитории по мере необходимости.
+
+**Избегать:** «agent repo» и «meta-repo» — более старые имена того же самого.
+
+**Пример:**
+
+«Я постоянно копирую одни и те же навыки в каждый репозиторий, и копии разошлись.»
+
+«Перенесите их в Home Repo. Одна копия навыков, AGENTS.md указывает на каждый репозиторий, и вы начинаете сессии там.»
 
 ## Паттерны работы {#patterns}
 
@@ -2922,9 +2951,13 @@ Code Connect связывает компоненты из вашей кодов�
 
 Перевод Юрия Бондаренко. Оригинал: [https://developers.figma.com/docs/code-connect/](https://developers.figma.com/docs/code-connect/). Дата публикации: 2026-07-30.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Code Connect доступен и на плане Professional: одна активная библиотека и один активный фреймворк. В UI можно подключать несколько репозиториев, примеры связей включают React, SwiftUI, Jetpack Compose и Vue. Добавлены параметр `apiUrl`, правила нескольких фреймворков и руководства по SwiftUI и Jetpack Compose. Для CI на Professional используется персональный токен.
+
 !!! info "Информация"
 
-    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Organization и Enterprise](https://www.figma.com/pricing/)
+    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Professional, Organization и Enterprise](https://www.figma.com/pricing/). На плане Professional можно иметь одну активную библиотеку и один активный фреймворк.
 
 ## Code Connect CLI {#code-connect-cli}
 
@@ -2934,7 +2967,7 @@ Code Connect связывает компоненты из вашей кодов�
 
 ## Code Connect UI {#code-connect-ui}
 
-**Code Connect UI** позволяет связывать компоненты непосредственно в Figma, а при интеграции с GitHub — получать доступ к репозиторию и дополнительному контексту для сопоставления. UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React и Vue). Это упрощает масштабирование для команд дизайна и разработки. В будущем планируются автоматическое сопоставление и расширенная поддержка фреймворков. **[Начало работы с Code Connect UI →](#getting-started-with-code-connect-ui)**
+**Code Connect UI** позволяет связывать компоненты непосредственно в Figma, а при интеграции с GitHub — получать доступ к репозиторию и дополнительному контексту для сопоставления. UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React, SwiftUI, Jetpack Compose и Vue). Это упрощает масштабирование для команд дизайна и разработки. В будущем планируются автоматическое сопоставление и расширенная поддержка фреймворков. **[Начало работы с Code Connect UI →](#getting-started-with-code-connect-ui)**
 
 !!! info "Информация"
 
@@ -2976,6 +3009,8 @@ Code Connect CLI также включает интеграции для кон�
 
 - **[React (и React Native) →](#connecting-react-components)**
 - **[HTML (например, Web Components, Angular и Vue) →](#connecting-web-components)**
+- **[SwiftUI →](#connecting-swiftui-components)**
+- **[Jetpack Compose →](#connecting-jetpack-compose-components)**
 
 ## Публикация в Figma для упрощения передачи в разработку {#publish-to-figma}
 
@@ -2989,7 +3024,7 @@ Code Connect CLI также включает интеграции для кон�
 
 !!! info "Информация"
 
-    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Organization и Enterprise](https://www.figma.com/pricing/)
+    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Professional, Organization и Enterprise](https://www.figma.com/pricing/). На плане Professional можно иметь одну активную библиотеку и один активный фреймворк.
 
     Требуется файл библиотеки Figma с опубликованными дизайн-компонентами
 
@@ -3057,7 +3092,7 @@ Code Connect UI позволяет сопоставить дизайн-комп�
 
 ### Подключение одного компонента к нескольким фреймворкам {#connecting-one-component-to-multiple-frameworks}
 
-Code Connect UI поддерживает **связи «один ко многим»**, позволяя сопоставить один дизайн-компонент с несколькими компонентами кода на разных языках или фреймворках. Например, дизайн-компонент `Button` можно одновременно связать с реализациями на React и Vue.
+Code Connect UI поддерживает **связи «один ко многим»**, позволяя сопоставить один дизайн-компонент с несколькими компонентами кода на разных языках или фреймворках. Например, дизайн-компонент `Button` можно одновременно связать с реализациями на React, SwiftUI, Jetpack Compose и Vue.
 
 Это полезно, когда дизайн-система поставляет компоненты для нескольких платформ. Каждая связь независима: для каждого фреймворка можно указать разные пути к файлам, имена компонентов и пользовательские инструкции.
 
@@ -3110,9 +3145,9 @@ Code Connect UI поддерживает **связи «один ко многи
 
 ---
 
-## Подключение репозитория GitHub {#connect-to-your-github-repository}
+## Подключение репозиториев GitHub {#connect-to-your-github-repository}
 
-Подключение репозитория GitHub к Figma позволяет Code Connect UI обращаться к кодовой базе, упрощает сопоставление компонентов и добавляет контекст для этих сопоставлений.
+Подключение репозиториев GitHub к Figma позволяет Code Connect UI обращаться к кодовой базе, упрощает сопоставление компонентов и добавляет контекст для этих сопоставлений.
 
 !!! info "Информация"
 
@@ -3120,46 +3155,35 @@ Code Connect UI поддерживает **связи «один ко многи
 
 ### Что даёт интеграция {#chto-daet-integratsiya}
 
-При подключении репозитория GitHub к Code Connect UI в Figma становятся доступны следующие возможности:
+При подключении одного или нескольких репозиториев GitHub через Code Connect UI становятся доступны следующие возможности:
 
 - **Подсказки из кодовой базы**: поля сопоставления компонентов автодополняются путями к файлам и именами компонентов из репозитория, что ускоряет создание точных сопоставлений.
 - **Расширенный контекст для AI через MCP**: сопоставленные компоненты дают [серверу Figma MCP](https://developers.figma.com/docs/figma-mcp-server/) более богатый контекст. Когда AI-агенты работают с вашими макетами, они получают прямые ссылки на фактическую реализацию в коде.
 - **Пользовательские инструкции для LLM**: для каждого сопоставленного компонента можно добавить инструкции через функцию «Add instructions for MCP». Эти промпты помогают LLM генерировать код, соответствующий паттернам и лучшим практикам вашей команды.
 
-### Подключение файла библиотеки {#podklyuchenie-fayla-biblioteki}
+### Подключение аккаунта или организации GitHub {#podklyuchenie-fayla-biblioteki}
 
 !!! note "Примечание"
 
-    Вы должны быть владельцем файла, который подключаете к GitHub, или администратором организации.
+    Чтобы подключить файл к GitHub, вы должны быть владельцем файла. На планах Organization и Enterprise файлы также могут подключать администраторы организации. GitHub Enterprise Server не поддерживается.
 
 1.  Откройте **Code Connect UI** в файле библиотеки Figma.
 2.  Нажмите значок **Параметры**.
-3.  Выберите **Connect to GitHub** (Подключить к GitHub). Войдите в учётную запись GitHub с доступом к нужному репозиторию.
-4.  По запросу предоставьте доступ к:
-    - **Всем репозиториям** в вашей учётной записи.
-    - **Конкретным репозиториям**, в которых находятся компоненты вашей дизайн-системы.
-
-### Авторизация доступа {#avtorizatsiya-dostupa}
-
-Следующий шаг зависит от вашей роли в организации GitHub, для которой вы запрашиваете авторизацию:
-
-- **Если у вас есть права администратора**
-    1.  Выберите **Install and Authorize** (Установить и авторизовать), чтобы предоставить Figma доступ.
-    2.  Подтвердите, к каким репозиториям Figma может обращаться.
-
-- **Если прав администратора нет**
-    1.  Выберите **Request access** (Запросить доступ).
-    2.  Будет отправлен запрос администратору организации; он должен одобрить доступ, прежде чем вы сможете продолжить.
+3.  Выберите **Connect to GitHub** (Подключить к GitHub) и завершите подключение аккаунта GitHub по шагам из справки [Manage the Figma GitHub app for a team or organization](https://help.figma.com/hc/en-us/articles/37516294384919). Нужно подключить тот аккаунт или ту организацию GitHub, у которых есть доступ к репозиторию, который вы хотите связать с файлом библиотеки.
 
 !!! info "Информация"
 
     Обзор запрашиваемых разрешений при авторизации через GitHub см. в [**Обзор разрешений приложения GitHub →**](https://developers.figma.com/docs/code-connect/github-permissions/)
 
-### Подключение к репозиторию {#podklyuchenie-k-repozitoriyu}
+### Подключение репозиториев к файлу библиотеки {#podklyuchenie-k-repozitoriyu}
 
-1.  После завершения авторизации выберите **один репозиторий**, который нужно подключить к файлу библиотеки Figma. К одному файлу библиотеки можно подключить только один репозиторий.
-2.  Укажите **каталоги**, в которых находятся UI-компоненты.
-3.  После этого эти каталоги станут доступны в Code Connect.
+После завершения авторизации выберите репозиторий, который нужно подключить к файлу библиотеки Figma. Чтобы добавить ещё один репозиторий, нажмите **+** над списком репозиториев.
+
+!!! note "Примечание"
+
+    На плане Professional к активной библиотеке можно подключить несколько репозиториев, если все они используют один и тот же фреймворк.
+
+После подключения репозиториев к файлу библиотеки выполните шаги из раздела [Начало работы с Code Connect UI](#getting-started-with-code-connect-ui), чтобы сопоставить компоненты библиотеки с компонентами кода в репозиториях.
 
 ---
 
@@ -3169,9 +3193,9 @@ Code Connect предлагает два способа связать диза�
 
 ### Обзор {#obzor}
 
-**Code Connect CLI** ориентирован на разработчиков и запускается локально в репозитории. Он позволяет сопоставлять свойства, генерировать динамические примеры кода и публиковать связи в Figma из терминала. Интеграции с React и Web Components, а также поддержка документации Code Connect на JavaScript сочетают глубину для популярных фреймворков с гибкостью для любого языка. CLI подходит командам разработки, которым нужны точность и контроль.
+**Code Connect CLI** ориентирован на разработчиков и запускается локально в репозитории. Он позволяет сопоставлять свойства, генерировать динамические примеры кода и публиковать связи в Figma из терминала. Встроенные парсеры для React, Web Components, SwiftUI и Jetpack Compose, а также поддержка документации Code Connect на JavaScript сочетают глубину для популярных фреймворков с гибкостью для любого языка. CLI подходит командам разработки, которым нужны точность и контроль.
 
-**Code Connect UI** ориентирован на доступность и совместную работу. Он работает целиком в Figma, поэтому сопоставления можно создавать непосредственно в файлах дизайна или библиотеках без установки дополнительных инструментов. При подключении к репозиторию GitHub UI получает пути и имена компонентов из кодовой базы и связывает их с дизайн-компонентами. Путь и имя компонента можно также указать вручную, без подключения репозитория. Code Connect UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React и Vue). Сопоставление свойств и динамические примеры пока недоступны, зато подход не привязан к языку, прост в настройке и хорошо масштабируется для команд дизайна и разработки.
+**Code Connect UI** ориентирован на доступность и совместную работу. Он работает целиком в Figma, поэтому сопоставления можно создавать непосредственно в файлах дизайна или библиотеках без установки дополнительных инструментов. При подключении к репозиторию GitHub UI получает пути и имена компонентов из кодовой базы и связывает их с дизайн-компонентами. Путь и имя компонента можно также указать вручную, без подключения репозитория. Code Connect UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React, SwiftUI, Jetpack Compose и Vue). Сопоставление свойств и динамические примеры пока недоступны, зато подход не привязан к языку, прост в настройке и хорошо масштабируется для команд дизайна и разработки.
 
 ### Сравнение возможностей {#sravnenie-vozmozhnostey}
 
@@ -3180,7 +3204,7 @@ Code Connect предлагает два способа связать диза�
 | **Контекст MCP** | Путь к компоненту, имя компонента, сопоставление свойств и динамические примеры кода | Путь к компоненту, имя компонента, пользовательский промпт и контекст компонента из кодовой базы |
 | **Пользовательский опыт** | Локально в репозитории; публикация из терминала | Интеграция с Figma; сопоставление прямо в файлах дизайна или библиотеках; сейчас ограничено одной кодовой библиотекой |
 | **Доступ к кодовой базе** | Локально на вашей машине и в репозитории | Подключение к репозиторию через Figma |
-| **Фреймворк и язык** | Парсеры для React, Web Components; документация на JS для любого языка | Достаточно пути к коду и имени компонента; не привязан к языку; связи «один ко многим» между фреймворками |
+| **Фреймворк и язык** | Парсеры для React, Web Components, SwiftUI и Jetpack Compose; документация на JS для любого языка | Достаточно пути к коду и имени компонента; не привязан к языку; связи «один ко многим» между фреймворками |
 | **Фрагменты кода** | Показывает фрагменты кода дизайн-системы на панели Inspect. | Показывает путь к файлу и имя компонента (если они указаны); поддерживает предпросмотр фрагментов, сгенерированных AI. |
 
 ---
@@ -3212,6 +3236,7 @@ Code Connect предлагает два способа связать диза�
 
 - Установить [Node.js 18 или новее](https://nodejs.org/en/download/package-manager)
 - [Сгенерировать персональный токен доступа](https://help.figma.com/hc/en-us/articles/8085703771159-Manage-personal-access-tokens) с областью Code Connect **Write** и областью File content **Read**.
+- Тарифное место Dev или Full на плане Professional, Organization или Enterprise. На плане Professional можно иметь одну активную библиотеку и один активный фреймворк.
 
 #### Установка инструмента командной строки Code Connect {#install-the-code-connect-command-line-tool}
 
@@ -3507,6 +3532,71 @@ Code Connect определяет тип проекта по корневой д
         "defaultBranch": "release"
     }
 }
+```
+
+#### `apiUrl` {#apiurl}
+
+`apiUrl` позволяет указать для Code Connect базовый URL API Figma, отличный от значения по умолчанию `https://api.figma.com/v1`. Задайте его, если вы работаете в среде Figma со своим API-хостом, например в Figma for Government.
+
+Значение полностью заменяет базовый URL по умолчанию, включая сегмент пути `/v1`. Code Connect добавляет собственные пути эндпоинтов к тому URL, который вы указали.
+
+```json
+{
+    "codeConnect": {
+        "apiUrl": "https://api.figma-gov.com/v1"
+    }
+}
+```
+
+Тот же адрес можно задать для одной команды флагом `--api-url`. Он имеет приоритет над файлом конфигурации:
+
+```shell
+npx figma connect publish --api-url https://api.figma-gov.com/v1
+```
+
+!!! note "Примечание"
+
+    Figma for Government поддерживает Code Connect CLI. [Code Connect UI](#getting-started-with-code-connect-ui) в Figma for Government недоступен. Полный состав возможностей см. в справке [Figma for Government](https://help.figma.com/hc/en-us/articles/22932461365015-Figma-for-Government).
+
+### Несколько фреймворков или языков {#multiple-frameworks-or-languages}
+
+!!! note "Примечание"
+
+    На плане Professional одновременно может быть активен только один фреймворк. Его задаёт первая публикация Code Connect вашей команды, а администратор команды может изменить его в Admin → Settings → Resources → Code Connect. Связи предыдущего фреймворка сохраняются, но в Dev Mode и Code Connect UI у них появляется значок Deactivated, и сервер Figma MCP их не возвращает. На планах Organization и Enterprise может быть несколько активных фреймворков.
+
+Чтобы опубликовать несколько реализаций кода для одного компонента Figma, создайте отдельный файл шаблона для каждого фреймворка и используйте в каждом файле один и тот же комментарий `// url=...`. Для каждого фреймворка нужен свой файл конфигурации с уникальным `label`, подходящим `language` и glob `include`, который выбирает только шаблоны этого фреймворка.
+
+Разложите файлы так, чтобы каждый набор шаблонов можно было выбрать через `include`. Это можно сделать папками, например `/react` или `/web-components`, либо префиксом имени, например `react-*.figma.ts`.
+
+`figma.react.config.json`
+
+```json
+{
+    "codeConnect": {
+        "include": ["src/code-connect/react/**/*.figma.ts"],
+        "label": "React",
+        "language": "jsx"
+    }
+}
+```
+
+`figma.web-components.config.json`
+
+```json
+{
+    "codeConnect": {
+        "include": ["src/code-connect/web-components/**/*.figma.ts"],
+        "label": "Web Components",
+        "language": "html"
+    }
+}
+```
+
+Публикуйте каждый набор отдельно:
+
+```shell
+npx figma connect publish --config figma.react.config.json
+npx figma connect publish --config figma.web-components.config.json
 ```
 
 ### Конфигурация проекта для React {#konfiguratsiya-proekta-dlya-react}
@@ -4897,7 +4987,7 @@ npx figma connect unpublish --config <your figma.config.json path>
 
 - Claude Code с установленным плагином Figma
 - Компонент Figma, опубликованный в библиотеке команды
-- Тарифный план Figma Organization или Enterprise
+- Тарифный план Figma Professional, Organization или Enterprise
 
 #### Использование {#ispolzovanie}
 
@@ -6440,6 +6530,454 @@ figma.connect("my-button-url, {
 <ds-icon iconId="icon-heart" />
 ```
 
+## Подключение компонентов SwiftUI {#connecting-swiftui-components}
+
+!!! warning "Предупреждение"
+
+    **Парсеры, специфичные для фреймворков, больше не будут получать обновления и поддержку. Файлы шаблонов теперь единственный активно поддерживаемый способ использования Code Connect.**
+
+    Подробнее и инструкции по миграции Code Connect на основе парсеров см. в [руководстве по миграции](#migrating-from-parsers-to-template-files).
+
+Это руководство поможет связать компоненты SwiftUI с компонентами Figma с помощью Code Connect. Сначала описана базовая настройка, чтобы первые фрагменты кода появились в Dev Mode, затем сопоставление свойств и вариантов.
+
+### Требования {#trebovaniya-swiftui}
+
+Перед использованием Code Connect со SwiftUI добавьте Code Connect как зависимость в `Package.swift` — и для самого проекта, и для нужных целей:
+
+```swift
+let package = Package(
+    name: "ExampleProject",
+    platforms: [...],
+    products: [...],
+    dependencies: [
+        .package(url: "https://github.com/figma/code-connect", from: "1.0.0"),
+    ],
+    targets: [
+      .target(
+         name: "ExampleTarget",
+         dependencies: [
+               .product(name: "Figma", package: "code-connect")
+         ]
+      )
+    ]
+)
+```
+
+### Динамические фрагменты кода {#dinamicheskie-fragmenty-koda-swiftui}
+
+Если вы прошли раздел «Начало работы с Code Connect», при проверке экземпляров компонента в Dev Mode уже должен быть виден подключённый фрагмент кода. Однако этот фрагмент ещё не отражает дизайн целиком.
+
+Чтобы подключённый код точно соответствовал дизайну, нужно использовать сопоставление свойств. Оно связывает конкретные свойства дизайна со свойствами в коде. В большинстве случаев свойства дизайна и кода не совпадают один к одному, поэтому сопоставление нужно настроить вручную, чтобы в Dev Mode показывался правильный код.
+
+Ниже простой пример кнопки со свойствами label, disabled и type.
+
+```swift
+import Figma
+
+struct Button_connection : FigmaConnect {
+   let component = Button.self
+   let figmaNodeUrl: String = "https://..."
+
+   @FigmaString("Text Content")
+   var label: String = "Submit"
+
+   @FigmaBoolean("Disabled")
+   var disabled: Bool = false
+
+   @FigmaEnum(
+      "Variant",
+      mapping: [
+          "Primary": ButtonVariant.primary,
+          "Secondary": ButtonVariant.secondary,
+          "Destructive": ButtonVariant.danger
+      ]
+  )
+  var type: ButtonType = .primary
+
+   var body: some View {
+      Button(type: self.type, disabled: self.disabled, label: {
+          Text(self.label)
+      })
+   }
+}
+```
+
+`@FigmaString` напрямую сопоставляет строки. `@FigmaBoolean` сопоставляет логические значения. Варианты в Figma можно сопоставить через `@FigmaEnum`. Для вложенных экземпляров используйте `@FigmaInstance`.
+
+```swift
+@FigmaString("A string") var label: String
+
+@FigmaBoolean("A boolean") var hasLabel: Bool
+
+@FigmaInstance("An instance") var icon: Icon
+
+@FigmaEnum(
+   "An enum",
+   mapping: [
+      "Primary": .primary,
+      "Secondary": .secondary
+   ]) var variant: ButtonVariant
+```
+
+Для более сложного сопоставления, когда свойства в Figma и в коде не совпадают один к одному, Code Connect позволяет задать собственное сопоставление. Например, логическое значение из Figma можно превратить в показ иконки или разделителя.
+
+```swift
+@FigmaBoolean(
+   "has icon",
+   mapping: [
+      true: Icon(),
+      false: Spacer()
+   ]) var accessory: some View
+```
+
+Или установить логическое значение в `true`, когда в Figma выбран конкретный вариант перечисления.
+
+```swift
+@FigmaEnum("Type", mapping: [ "Disabled": true ]) var isDisabled: Bool
+```
+
+#### Скрытие значений по умолчанию {#skrytie-znacheniy-po-umolchaniyu}
+
+Для некоторых сопоставленных свойств их можно скрывать, если показано значение по умолчанию. Например, модификатор `.disabled(true)` можно показывать, если у компонента логическое свойство `Disabled = True`, и ничего не показывать в остальных случаях. Для этого у `@FigmaEnum` или `@FigmaBoolean` есть параметр `hideDefault`.
+
+```swift
+   @FigmaBoolean("Disabled", hideDefault: true)
+   var disabled: Bool = false
+
+   var body: some View {
+       MyView()
+           .disabled(self.disabled)
+   }
+```
+
+Если у компонента в Figma `Disabled = True`, итоговый код будет таким:
+
+```swift
+MyView()
+   .disabled(true)
+```
+
+Если `Disabled = false`, итоговый код будет просто `MyView()`.
+
+### Дочерние экземпляры {#dochernie-ekzemplyary-swiftui}
+
+`@FigmaInstance` сопоставляет дочерние экземпляры, которые в Figma являются свойствами замены экземпляра. Часто у компонентов Figma есть дочерние экземпляры, не привязанные к такому свойству. Фрагменты кода для этих вложенных экземпляров можно отрисовать через обёртку свойства `@FigmaChildren`. Этот помощник принимает имя слоя экземпляра, а не имя свойства Figma. Вложенный экземпляр тоже нужно подключить отдельно.
+
+```swift
+@FigmaChildren(layers: ["Header", "Row"])
+var contents = AnyView? = nil
+
+var body: some View {
+    VStack {
+        self.contents
+    }
+}
+```
+
+### Сопоставление вариантов {#sopostavlenie-variantov-swiftui}
+
+Иногда один компонент в Figma представлен несколькими компонентами в коде. Например, в дизайн-системе Figma может быть одна кнопка `Button` со свойством type, которое переключает варианты primary, secondary и danger. В коде это могут быть три разных компонента: `PrimaryButton`, `SecondaryButton` и `DangerButton`.
+
+Чтобы описать такое поведение в Code Connect, используются сопоставления вариантов. Они позволяют задать совершенно разные примеры кода для разных вариантов одного компонента Figma.
+
+```swift
+struct PrimaryButton_connection : FigmaConnect {
+  let component = PrimaryButton.self
+  let variant = ["Type": "Primary"]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      PrimaryButton(title: "Text")
+   }
+}
+
+struct SecondaryButton_connection : FigmaConnect {
+  let component = SecondaryButton.self
+  let variant = ["Type": "Secondary"]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      SecondaryButton(title: "Text")
+   }
+}
+
+struct DangerButton_connection : FigmaConnect {
+  let component = DangerButton.self
+  let variant = ["Type": "Danger"]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      DangerButton(title: "Text")
+   }
+}
+```
+
+В сложных случаях компонент кода можно сопоставить с комбинацией вариантов в Figma.
+
+```swift
+// Default case
+struct Button_connection : FigmaConnect {
+  let component = Button.self
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      Button(title: "Text")
+   }
+}
+
+struct DangerButton_connection : FigmaConnect {
+  let component = DangerButton.self
+  let variant = ["Type": "Danger", "Disabled": false]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      DangerButton(title: "Text")
+   }
+}
+```
+
+### Условное применение модификаторов {#uslovnoe-primenenie-modifikatorov}
+
+Некоторые свойства в Figma соответствуют модификаторам, а не параметру функции. Для таких случаев есть помощник `figmaApply`. Например:
+
+```swift
+struct MyComponent_doc: FigmaConnect {
+   ...
+   @FigmaEnum("Type", mapping: ["Primary": true])
+   var isPrimary: Bool = false
+
+   var body: some View {
+        MyComponent()
+            .figmaApply(isPrimary) {
+                $0.tint(.blue)
+            } elseApply {
+                $0.backgroundColor(.clear)
+            }
+   }
+}
+```
+
+В примере выше, если в Figma значение `State = Primary`, код будет таким:
+
+```swift
+MyComponent()
+   .tint(.blue)
+```
+
+Иначе:
+
+```swift
+MyComponent()
+   .backgroundColor(.clear)
+```
+
+Параметр `elseApply` можно опустить, чтобы ничего не показывать.
+
+### Предпросмотр в Xcode {#predprosmotr-v-xcode}
+
+Code Connect интегрируется с предпросмотром Xcode, поэтому не нужно писать несколько примеров использования компонента. Структуру подключения можно использовать как сам предпросмотр:
+
+```swift
+struct Button : View { ... }
+
+struct Button_connection : FigmaConnect { ... }
+
+#Preview { Button_connection() }
+```
+
+## Подключение компонентов Jetpack Compose {#connecting-jetpack-compose-components}
+
+!!! warning "Предупреждение"
+
+    **Парсеры, специфичные для фреймворков, больше не будут получать обновления и поддержку. Файлы шаблонов теперь единственный активно поддерживаемый способ использования Code Connect.**
+
+    Подробнее и инструкции по миграции Code Connect на основе парсеров см. в [руководстве по миграции](#migrating-from-parsers-to-template-files).
+
+Это руководство поможет связать компоненты Jetpack Compose с компонентами Figma с помощью Code Connect. Сначала описана базовая настройка, чтобы показать первый подключённый компонент, затем сопоставление свойств и вариантов.
+
+### Требования {#trebovaniya-compose}
+
+- плагин `com.figma.code.connect`: v1.2.9
+- `code-connect-lib`: v1.1.3
+- Kotlin: v2.2.10
+
+Перед использованием Code Connect с Jetpack Compose обновите `build.gradle.kts` и добавьте плагин и библиотеку Code Connect:
+
+```kotlin
+plugins {
+    ...,
+    id("com.figma.code.connect") version "1.+"
+}
+...
+dependencies {
+    ...,
+    implementation("com.figma.code.connect:code-connect-lib:1.+")
+}
+```
+
+### Динамические фрагменты кода {#dinamicheskie-fragmenty-koda-compose}
+
+Если вы прошли раздел «Начало работы с Code Connect», при проверке экземпляров компонента в Dev Mode уже должен быть виден подключённый фрагмент кода. Однако этот фрагмент ещё не отражает дизайн целиком.
+
+Чтобы подключённый код точно соответствовал дизайну, нужно использовать сопоставление свойств. Оно связывает конкретные свойства дизайна со свойствами в коде. В большинстве случаев свойства дизайна и кода совпадают не полностью, поэтому сопоставление нужно настроить вручную, чтобы в Dev Mode показывался правильный код.
+
+Ниже простой пример кнопки со свойствами label, disabled и type.
+
+```kotlin
+package com.your.app.directory
+
+import androidx.compose.runtime.Composable
+import com.figma.code.connect.Figma
+import com.figma.code.connect.FigmaConnect
+import com.figma.code.connect.FigmaProperty
+import com.figma.code.connect.FigmaType
+import com.figma.code.connect.FigmaVariant
+
+@FigmaConnect(url="http://figma.com/component1")
+class ButtonDoc {
+
+    @FigmaProperty(FigmaType.Text, "Text Content")
+    val label = "Click me txt"
+
+    @FigmaProperty(FigmaType.Boolean, "Disabled")
+    val disabled = false
+
+    @FigmaProperty(FigmaType.Enum, "Variant")
+    val type: ButtonType = Figma.mapping(
+        "Primary" to ButtonType.Primary,
+        "Secondary" to ButtonType.Secondary
+    )
+
+    @Composable
+    fun Component2() {
+        ButtonComponent(
+            type = type,
+            label = label,
+            disabled = disabled
+        )
+    }
+}
+```
+
+`@FigmaProperty` сопоставляет типы свойств в Figma. Первый параметр аннотации принимает `FigmaType`, который соответствует разным типам свойств компонента Figma.
+
+`FigmaType.Text` сопоставляет текстовые свойства. `FigmaType.Boolean` сопоставляет логические значения. Для вложенных экземпляров используйте `FigmaType.Instance`.
+
+Варианты в Figma можно сопоставить через `FigmaType.Enum` и помощник `Figma.mapping`. `Figma.mapping` принимает список пар: первый элемент — значение в Figma, второй — то, что должно появиться в коде.
+
+```kotlin
+@FigmaProperty(FigmaType.Text, "Text Content")
+val label: String = "Click me txt"
+
+@FigmaProperty(FigmaType.Boolean, "Disabled")
+val disabled: Boolean = false
+
+@FigmaProperty(FigmaType.Enum, "Variant")
+val type: ButtonType = Figma.mapping(
+   "Primary" to ButtonType.Primary,
+   "Secondary" to ButtonType.Secondary
+)
+
+@FigmaProperty(FigmaType.Instance, "Icon")
+val icon : @Composable () -> Unit = { IconComponent() }
+```
+
+Для более сложного сопоставления, когда свойства в Figma и в коде совпадают не полностью, Code Connect позволяет задать собственное сопоставление. Например, логическое значение из Figma можно превратить в показ иконки или разделителя.
+
+```kotlin
+@FigmaProperty(FigmaType.Boolean, "Has Icon")
+val accessory: @Composable() -> Unit = Figma.mapping(
+   true to Icon(),
+   false to Divider()
+)
+```
+
+Или установить логическое значение в `true`, когда в Figma выбран конкретный вариант перечисления.
+
+```kotlin
+@FigmaProperty(FigmaType.Enum, "Type")
+val isDisabled: Bool = Figma.mapping("Disabled" to true)
+```
+
+### Дочерние экземпляры {#dochernie-ekzemplyary-compose}
+
+`@FigmaInstance` сопоставляет дочерние экземпляры, которые в Figma являются свойствами замены экземпляра. Часто у компонентов Figma есть дочерние экземпляры, не привязанные к такому свойству. Фрагменты кода для этих вложенных экземпляров можно отрисовать через обёртку свойства `@FigmaChildren`. Этот помощник принимает имя слоя экземпляра, а не имя свойства Figma. Вложенный экземпляр тоже нужно подключить отдельно.
+
+```kotlin
+@FigmaChildren("Header", "Row")
+val contents : @Composable () -> Unit = { }
+
+@Composable
+fun ListExample() {
+    List {
+        contents
+    }
+}
+```
+
+### Сопоставление вариантов {#sopostavlenie-variantov-compose}
+
+Иногда один компонент в Figma представлен несколькими компонентами в коде. Например, в дизайн-системе Figma может быть одна кнопка `Button` со свойством type, которое переключает варианты primary, secondary и danger. В коде это могут быть три разных компонента: `PrimaryButton`, `SecondaryButton` и `DangerButton`.
+
+Чтобы описать такое поведение в Code Connect, используются сопоставления вариантов. Они позволяют задать разные примеры кода для разных вариантов одного компонента Figma.
+
+```kotlin
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Primary")
+class PrimaryButtonConnection {
+
+   @Composable
+   fun PrimaryButtonExample() {
+      PrimaryButton(title: "Text")
+   }
+}
+
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Secondary")
+class PrimaryButtonConnection {
+
+   @Composable
+   fun SecondaryButtonExample() {
+      SecondaryButton(title: "Text")
+   }
+}
+
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Danger")
+class DangerButtonConnection {
+
+   @Composable
+   fun DangerButtonExample() {
+      DangerButton(title: "Text")
+   }
+}
+```
+
+В сложных случаях компонент кода можно сопоставить с комбинацией вариантов в Figma.
+
+```kotlin
+// Default case
+@FigmaConnect("https://...")
+class ButtonConnection {
+
+   @Composable
+   fun ButtonExample() {
+      Button(title: "Text")
+   }
+}
+
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Danger")
+@FigmaVariant("Disabled", "False")
+class DangerButtonConnection {
+
+   @Composable
+   fun DangerButtonExample() {
+      DangerButton(title: "Text")
+   }
+}
+```
+
 ## Интеграция со Storybook {#integrating-with-storybook}
 
 !!! warning "Предупреждение"
@@ -6644,7 +7182,7 @@ CLI аутентифицируется с помощью токена, пере�
 
 Для CI мы рекомендуем **Plan Access Token (PLANT)** вместо Personal Access Token (PAT):
 
-- PLANT принадлежат плану (Org+) и управляются администраторами, поэтому продолжают работать, даже если создавший их сотрудник покидает команду.
+- PLANT принадлежат плану (Org+) и управляются администраторами, поэтому продолжают работать, даже если создавший их сотрудник покидает команду. На плане Professional используйте персональный токен доступа. Персональные токены принадлежат создавшему их человеку, поэтому замените токен в настройках CI, если этот человек покидает команду или срок действия токена истёк.
 - Для PLANT можно задать срок действия до одного года и обновить их до истечения срока. Это снижает частоту ротации по сравнению с PAT, максимальный срок действия которых составляет 90 дней.
 - PLANT для Figma CLI используют фиксированный набор областей доступа Figma CLI, а не наследуют права пользователя. Это ограничивает учётные данные поддерживаемыми рабочими процессами CLI и ресурсами в рамках плана.
 
@@ -8008,6 +8546,10 @@ URL: https://bnd.by/docs/js/temporal-cookbook/
 
 Перевод Юрия Бондаренко. Оригинал: [https://tc39.es/proposal-temporal/docs/cookbook.html](https://tc39.es/proposal-temporal/docs/cookbook.html). Дата публикации: 2026-07-21.
 
+!!! info "обновление от 26 декабря 2026"
+
+    В примере обратного отсчёта длительность теперь берётся по модулю через `duration.abs()`, а слова `since` и `until` поменялись местами: отрицательный знак означает, что событие уже прошло.
+
 ## Обзор
 
 `Temporal` — современный API JavaScript для работы с датами, временем, часовыми поясами и календарями. Он помогает безопасно выполнять вычисления и преобразования, избегая неоднозначностей и ошибок старого объекта `Date`.
@@ -9123,7 +9665,7 @@ assert.equal(`${result2}`, 'PT240M');
 const duration = Temporal.Now.instant().until(
     Temporal.Instant.from('2020-04-01T13:00-07:00[America/Los_Angeles]'),
 );
-`It's ${duration.toLocaleString()} ${duration.sign < 0 ? 'until' : 'since'} the TC39 Temporal presentation`;
+`It's ${duration.abs().toLocaleString()} ${duration.sign < 0 ? 'since' : 'until'} the TC39 Temporal presentation`;
 ```
 
 ### Следующий переход смещения в часовом поясе
@@ -11455,6 +11997,10 @@ React существует уже довольно давно, и за эти г
 
 Перевод Юрия Бондаренко. Оригинал: [https://www.robinwieruch.de/react-libraries/](https://www.robinwieruch.de/react-libraries/). Дата публикации: 2026-06-28.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Источник обновлён 26 мая 2026 года. TanStack Start вышел в v1.0, React Router стал v7, React Compiler достиг v1.0. Для новых проектов рекомендуются oxlint и oxfmt, в UI-список добавлен Base UI, ORM по умолчанию для serverless и edge — Drizzle, а для работы со временем появился Temporal из ES2026. Обновлены также формы, авторизация, хостинг, письма, мобильная разработка, VR/AR, прототипирование и документация.
+
 В своей основе React позволяет создавать пользовательские интерфейсы из компонентов с помощью функциональных компонентов. В нем есть встроенные решения вроде React Hooks для управления локальным состоянием, обработки побочных эффектов и оптимизации производительности, но в итоге все сводится к работе с функциями — и компонентами, и хуками, из которых собирается UI.
 
 В этом обзоре разберем важные React-библиотеки на 2026 год. Это строительные блоки, которые помогают разрабатывать крупные приложения на React. Неважно, начинаете ли вы или уже давно работаете с React: этот гид поможет спокойнее ориентироваться в большой React-экосистеме.
@@ -11473,7 +12019,7 @@ Vite также дает [отличную производительность]
 
 Изначально Next.js часто использовали для серверного рендеринга в веб-приложениях, но он также подходит для статической генерации сайтов и других паттернов рендеринга вроде ISR. Самое заметное недавнее дополнение в Next.js — React Server Components (RSC) и React Server Functions (RSF), которые с 2023 года сильно меняют парадигму, перенося React-компоненты с клиента на сервер.
 
-Две альтернативы Next.js — TanStack Start, пока в бета-версии, и React Router, который находится в переходном периоде после Remix. Они пока не поддерживают React Server Components.
+Быстро растущая альтернатива Next.js — [TanStack Start](https://tanstack.com/start), который вышел в v1.0 в марте 2026 года. Он сочетает типобезопасную маршрутизацию TanStack Router с файловым роутингом, серверными функциями и SSR. Поддержка RSC пока экспериментальная, но есть в планах. Next.js остается вариантом по умолчанию, если нужны зрелость и экосистема; TanStack Start стоит выбрать, если важны лучшая в классе типобезопасность и опыт разработки TanStack. Еще одна альтернатива — React Router v7, который объединился с Remix в конце 2024 года и теперь поставляется и как библиотека маршрутизации, и как полноценный фреймворк: loaders, actions, опциональный серверный рендеринг и экспериментальный RSC.
 
 Если для вас в приоритете производительность статического контента, посмотрите на [Astro](https://astro.build/). Этот инструмент не привязан к конкретному фреймворку: он отлично работает с React, но отправляет в браузер только HTML и CSS, даже если React используется для компонентов. JavaScript загружается только тогда, когда компонентам нужна интерактивность, что помогает держать производительность на хорошем уровне.
 
@@ -11481,21 +12027,23 @@ Vite также дает [отличную производительность]
 
 Если вы просто хотите понять, как работают инструменты вроде Vite, попробуйте настроить React-проект самостоятельно. Вы начнете с минимального HTML + JavaScript проекта и сами добавите React вместе с поддерживающими инструментами, например Webpack и Babel. В повседневной работе этим вряд ли придется заниматься, особенно после того как Vite стал преемником Webpack для многих задач, но это отличный учебный опыт, который помогает понять базовые инструменты сборки.
 
-Если вы давно работаете с React и хотите попробовать что-то новое, посмотрите на [Nitro](https://nitro.unjs.io/), [Redwood](https://redwoodjs.com/) или [Waku](https://github.com/dai-shi/waku). Последний создан разработчиком Zustand и также включает поддержку React Server Components (RSC).
+Если вы давно работаете с React и хотите попробовать что-то новое, посмотрите на [RedwoodSDK](https://rwsdk.com/) (Cloudflare-first, server-first React с RSC; бета 1.0 с конца 2025 года; прежний RedwoodJS переименован в Redwood GraphQL) или [Waku](https://github.com/dai-shi/waku), созданный разработчиком Zustand, с первоклассной поддержкой RSC и сейчас в альфе 1.0.
+
+Еще одна вещь, которую стоит знать для любого нового проекта: [React Compiler](https://react.dev/blog/2025/10/07/react-compiler-1) достиг v1.0 в октябре 2025 года и из коробки поддерживается Vite, Next.js и Expo. Он автоматически мемоизирует компоненты и хуки, поэтому большая часть ручной работы с `useMemo` и `useCallback` исчезает.
 
 **Рекомендации:**
 
 - Vite для React-приложений с клиентским рендерингом
-- Next.js для React-приложений с серверным рендерингом
+- Next.js для full-stack React-приложений (TanStack Start — сильный новый вариант, за которым стоит следить)
 - Astro для React-приложений со статической генерацией
 
 ## Пакетный менеджер для React
 
-Самый распространенный пакетный менеджер для установки библиотек, то есть зависимостей и node-пакетов, в JavaScript-экосистеме, а значит и в React, — [npm](https://www.npmjs.com/), потому что он идет вместе с каждой установкой Node.js. Но [yarn](https://yarnpkg.com/) и [pnpm](https://pnpm.io/) — отличные альтернативы. Особенно pnpm, который часто дает заметный прирост производительности.
+Самый распространенный пакетный менеджер для установки библиотек, то есть зависимостей и node-пакетов, в JavaScript-экосистеме, а значит и в React, — [npm](https://www.npmjs.com/), потому что он идет вместе с каждой установкой Node.js. [pnpm](https://pnpm.io/) — сильная альтернатива и стал вариантом по умолчанию для многих новых проектов благодаря скорости и экономии диска. [Bun](https://bun.sh/) — быстро растущий третий вариант: это набор инструментов «все в одном» (пакетный менеджер, рантайм, бандлер, тест-раннер) с самыми быстрыми установками и быстро растущим распространением.
 
 <!-- <ReadMore label="Настройка Mac для веб-разработки" link="/mac-setup-web-development/" /> -->
 
-Если вам приходится создавать несколько React-приложений, которые зависят друг от друга или разделяют общий набор кастомных UI-компонентов, стоит посмотреть на концепцию монорепозитория. Все упомянутые пакетные менеджеры позволяют создавать монорепозитории через встроенную поддержку рабочих пространств, но лучший опыт разработки у меня был с yarn или pnpm. В сочетании с инструментами для автоматизации задач в монорепозитории вроде [Turborepo](https://turborepo.org/) работать с монорепозиторием становится почти идеально.
+Если вам приходится создавать несколько React-приложений, которые зависят друг от друга или разделяют общий набор кастомных UI-компонентов, стоит посмотреть на концепцию монорепозитория. И npm, и pnpm поддерживают монорепозитории через рабочие пространства, и особенно хорошо здесь проявляет себя pnpm. В сочетании с инструментами для конвейеров монорепозитория вроде [Turborepo](https://turborepo.org/) работать с монорепозиторием становится почти идеально. Для более крупных или полиглотных конфигураций [Nx](https://nx.dev/) покрывает больше как полноценная платформа монорепозитория.
 
 <!-- <ReadMore label="Как работать с монорепозиторием на TypeScript/JavaScript" link="/javascript-monorepos/" /> -->
 
@@ -11514,11 +12062,11 @@ React предоставляет два встроенных хука для у�
 
 Если вы замечаете, что слишком часто используете React Context для общего или глобального состояния, точно стоит посмотреть на [Zustand](https://github.com/pmndrs/zustand). Он позволяет управлять глобальным состоянием приложения, которое могут читать и изменять любые React-компоненты, подключенные к его хранилищам.
 
-Хотя Zustand становится фактическим стандартом в React-сообществе, во многих проектах все еще используется Redux. Лично я в последние годы почти не использовал Redux в freelance-проектах, потому что предпочитаю Zustand за простоту. Тем не менее вы встретите немало старых React-приложений, построенных на Redux.
+Zustand сегодня — фактический стандарт глобального состояния в React-сообществе. Лично я с 2021 года не брал библиотеку управления состоянием. Между TanStack Query для серверного состояния, встроенными хуками React для локального состояния и URL для общего UI-состояния поверхность, которой действительно нужно отдельное хранилище, сильно уменьшилась. Вы все еще встретите немало старых React-приложений на Redux, а Zustand — разумный выбор, когда глобальное хранилище действительно нужно.
 
 <!-- <ReadMore label="Туториал по Redux без Redux Toolkit" link="/react-redux-tutorial/" /> -->
 
-Если вы используете Redux, обязательно посмотрите и на [Redux Toolkit](https://redux-toolkit.js.org/). Если вам интересны конечные автоматы, изучите [XState](https://github.com/statelyai/xstate) или [Zag](https://github.com/chakra-ui/zag). А если нужно глобальное хранилище, но не хочется использовать Zustand или Redux, можно рассмотреть другие популярные решения для локального управления состоянием: [Mobx](https://github.com/mobxjs/mobx), [Jotai](https://github.com/pmndrs/jotai) или [Nano Stores](https://github.com/nanostores/nanostores).
+Если вы используете Redux, обязательно посмотрите и на [Redux Toolkit](https://redux-toolkit.js.org/). Если вам интересны конечные автоматы, [XState](https://github.com/statelyai/xstate) — самый устоявшийся вариант. Если нужно глобальное хранилище, но не нравятся Zustand или Redux, посмотрите другие популярные решения: [Jotai](https://github.com/pmndrs/jotai) (атомарное) или [MobX](https://github.com/mobxjs/mobx) (все еще поддерживается, но сегодня в основном используется в legacy-кодовых базах). Еще один паттерн, который стоит знать: для состояния, которое живет в URL (фильтры, вкладки, пагинация), [nuqs](https://nuqs.dev/) дает типизированные search params с API в стиле хуков. Он не привязан к фреймворку и используется в Sentry, Supabase, Vercel и Clerk.
 
 **Рекомендации:**
 
@@ -11534,7 +12082,7 @@ TanStack Query сам по себе обычно не считают библи�
 
 <!-- <ReadMore label="Как TanStack Query работает под капотом" link="/react-hooks-fetch-data/" /> -->
 
-TanStack Query создавался для работы с REST API. Однако сегодня он поддерживает и [GraphQL](https://www.roadtographql.com/). Если же вам нужна более специализированная GraphQL-библиотека для React-фронтенда, посмотрите на [Apollo Client](https://www.apollographql.com/docs/react/), популярный вариант, [urql](https://formidable.com/open-source/urql/), более легкий вариант, или [Relay](https://github.com/facebook/relay) от Facebook.
+TanStack Query создавался для работы с REST API. Однако сегодня он поддерживает и GraphQL. Если же вам нужна более специализированная GraphQL-библиотека для React-фронтенда, посмотрите на [Apollo Client](https://www.apollographql.com/docs/react/) (v4 легче, отделен от React и учитывает React Compiler), [urql](https://formidable.com/open-source/urql/) (легкий вариант) или [Relay](https://github.com/facebook/relay) (рассчитан на внутренний масштаб Meta, вне его нишевый).
 
 Если вы уже используете Redux и хотите добавить загрузку данных со встроенным управлением состоянием в Redux, вместо TanStack Query можно посмотреть на [RTK Query](https://redux-toolkit.js.org/rtk-query/overview), который аккуратно интегрирует загрузку данных в Redux.
 
@@ -11555,11 +12103,11 @@ TanStack Query создавался для работы с REST API. Однак�
 
 ## Маршрутизация с React Router
 
-Если вы используете React-фреймворк вроде Next.js, маршрутизация уже решена за вас. Но если вы используете React без фреймворка и только с клиентским рендерингом, например Vite без SSR, самая популярная библиотека маршрутизации — [React Router](https://reactrouter.com/).
+Если вы используете React-фреймворк вроде Next.js, маршрутизация уже решена за вас. Вне Next.js самая популярная библиотека маршрутизации — [React Router](https://reactrouter.com/). У React Router теперь два режима: классический режим библиотеки для клиентской маршрутизации (например, внутри Vite SPA) и полноценный режим фреймворка (бывший Remix) с loaders, actions, серверным рендерингом и экспериментальной поддержкой RSC.
 
 <!-- <ReadMore label="Как использовать React Router" link="/react-router/" /> -->
 
-Однако этот год может стать годом [TanStack Router](https://tanstack.com/router), новой библиотеки маршрутизации для React. Это отличная альтернатива React Router, особенно если вы используете TypeScript в React-проекте. Хотя она все еще в бета-версии, любой, кто знаком с TanStack, понимает, что результат должен быть сильным.
+Сильная альтернатива — [TanStack Router](https://tanstack.com/router), теперь стабильный и особенно убедительный, если вы используете TypeScript в React-проекте. Как и у остального семейства TanStack, эргономика API и вывод типов у него первоклассные.
 
 И React Router, и TanStack Router вместе с TanStack Start работают над поддержкой React Server Components (RSC). Это значит, что компоненты можно будет выполнять на сервере для разных сценариев, например уменьшения размера бандла или загрузки данных на сервере.
 
@@ -11567,7 +12115,7 @@ TanStack Query создавался для работы с REST API. Однак�
 
 **Рекомендации:**
 
-- Серверная маршрутизация: Next.js
+- Серверная маршрутизация: Next.js, React Router (режим фреймворка) или TanStack Start
 - Клиентская маршрутизация
 - Самый распространенный вариант: React Router
 - Набирающий популярность вариант: TanStack Router
@@ -11604,6 +12152,8 @@ const Headline = ({ title }) => (
 const Headline = ({ title }) => <h1 className="text-blue-700">{title}</h1>;
 ```
 
+Tailwind v4 (вышел в январе 2025 года) — текущая мажорная версия: конфигурация переехала из `tailwind.config.js` в CSS через `@theme`, новый движок Oxide заметно быстрее, а источники контента определяются автоматически. Если вы начинаете новый проект, вы начинаете с v4.
+
 Во-вторых, стоит посмотреть на CSS Modules как на одно из многих _CSS-in-CSS_ решений. CSS Modules дают способ инкапсулировать CSS в модулях, расположенных рядом с компонентами. Так стили случайно не протекают в другие компоненты:
 
 ```javascript
@@ -11612,7 +12162,7 @@ import styles from './style.module.css';
 const Headline = ({ title }) => <h1 className={styles.headline}>{title}</h1>;
 ```
 
-И в-третьих, я хочу показать, но уже не рекомендовать, Styled Components как одно из многих _CSS-in-JS_ решений для React. Этот подход дает библиотека styled-components или альтернативы вроде [emotion](https://emotion.sh/): стили, созданные JavaScript-ом, лежат рядом с React-компонентами в том же файле или соседнем файле.
+И в-третьих, я хочу упомянуть подход _CSS-in-JS_, который дают библиотеки вроде styled-components и [Emotion](https://emotion.sh/): стили лежат рядом с React-компонентами.
 
 ```javascript
 import styled from 'styled-components';
@@ -11624,9 +12174,9 @@ const BlueHeadline = styled.h1`
 const Headline = ({ title }) => <BlueHeadline>{title}</BlueHeadline>;
 ```
 
-Выбор между CSS-in-CSS и Utility-First CSS остается за вами. Тренд движется в сторону Utility-First CSS, где Tailwind CSS стал индустриальным стандартом. CSS-in-JS решения уже не так популярны из-за проблем с производительностью и гидратацией в серверных окружениях, хотя более новые решения, пусть и не такие популярные как Styled Components или Emotion, эти проблемы решают.
+Я не рекомендую ни styled-components, ни Emotion для новых проектов. styled-components [официально в режиме поддержки с марта 2025 года](https://github.com/orgs/styled-components/discussions/5657), и его мейнтейнер не советует брать его в новые проекты. Emotion все еще поддерживается, но в основном держится потому, что от него зависит MUI v5+. Обе библиотеки работают в рантайме через React Context, что конфликтует с React Server Components, и поэтому современные альтернативы перешли на компиляцию во время сборки.
 
-Другие библиотеки, на которые стоит посмотреть: [PandaCSS](https://panda-css.com/), [linaria](https://linaria.dev/), [vanilla-extract](https://vanilla-extract.style/), [nanocss](https://github.com/javascripter/nanocss), [UnoCSS](https://unocss.dev/) и [Styled JSX](https://github.com/vercel/styled-jsx).
+Тренд уверенно сместился к Utility-First CSS, где Tailwind CSS стал индустриальным стандартом. Для команд, которым нужен опыт написания CSS-in-JS без стоимости рантайма, современные варианты — [PandaCSS](https://panda-css.com/) (zero-runtime, от автора Chakra/Zag, на нем построен Chakra UI v3) и [vanilla-extract](https://vanilla-extract.style/) (TypeScript-first, типобезопасные файлы `.css.ts`). StyleX — атомарный CSS-in-JS подход Meta, а [UnoCSS](https://unocss.dev/) — более гибкая utility-first альтернатива Tailwind. Также стоит знать, что нативные precedence и dedup у `<style>` в React 19 уменьшают часть боли, которую раньше решал CSS-in-JS, и делают обычные CSS Modules или Tailwind привлекательнее, чем когда-либо.
 
 **Рекомендации:**
 
@@ -11634,8 +12184,8 @@ const Headline = ({ title }) => <BlueHeadline>{title}</BlueHeadline>;
 - Например Tailwind CSS
 - CSS-in-CSS
 - Например CSS Modules
-- CSS-in-JS
-- Например [StyleX](https://stylexjs.com/) от Facebook, который компилируется в CSS в стиле utility-first
+- CSS-in-JS на этапе сборки, если нужны стили из JS без стоимости рантайма
+- Например PandaCSS или vanilla-extract
 
 ## React UI-библиотеки
 
@@ -11643,61 +12193,60 @@ const Headline = ({ title }) => <BlueHeadline>{title}</BlueHeadline>;
 
 Но если у вас нет ресурсов, чтобы создавать все компоненты вручную, лучше использовать UI-библиотеку, которая дает доступ к множеству готовых компонентов с общей дизайн-системой, функциональностью и правилами доступности:
 
-- [Material UI (MUI)](https://material-ui.com/), все еще самый востребованный вариант во freelance-проектах
-- [Mantine UI](https://mantine.dev/), самый популярный в 2022
-- [Chakra UI](https://chakra-ui.com/), самый популярный в 2021
+- [Material UI (MUI)](https://material-ui.com/), все еще часто встречается во freelance-проектах
+- [Mantine](https://mantine.dev/), v8, один из самых сильных универсальных вариантов в 2026 году
+- [Chakra UI](https://chakra-ui.com/), v3, переписан на PandaCSS
 - [Hero UI](https://www.heroui.com/), ранее Next UI
 - [Park UI](https://park-ui.com/), основан на Ark UI
 - [PrimeReact](https://primereact.org/)
+- [Ant Design](https://ant.design/), все еще вариант по умолчанию в enterprise и data-heavy B2B
 
 При этом тренд движется в сторону UI-библиотек без собственных стилей. Они не поставляют стили, но дают всю функциональность и доступность, которые нужны современной библиотеке компонентов. Чаще всего их комбинируют с Utility-First CSS решением вроде Tailwind:
 
-- [shadcn/ui](https://ui.shadcn.com/), самый популярный вариант 2023-2024
-- [Radix](https://www.radix-ui.com/), основа shadcn/ui
+- [shadcn/ui](https://ui.shadcn.com/), фактический стандарт с 2023 года; в 2026 блоки можно ставить и на примитивы Radix, и на Base UI
+- [Radix](https://www.radix-ui.com/), исходная основа shadcn/ui
+- [Base UI](https://base-ui.com/), v1.0 в 2026 году, от авторов Radix, Floating UI и MUI; теперь полноценная цель shadcn наряду с Radix
 - [React Aria](https://react-spectrum.adobe.com/react-aria/)
-- [Ark UI](https://ark-ui.com/), от создателей Chakra UI
+- [Ark UI](https://ark-ui.com/), от создателей Chakra UI, построен на конечных автоматах Zag
 - [Ariakit](https://ariakit.org/)
-- [Daisy UI](https://daisyui.com/)
+- [Daisy UI](https://daisyui.com/), v5, совместим с Tailwind v4; незаметно стал одной из самых скачиваемых UI-библиотек
 - [Headless UI](https://headlessui.com/)
 - [Tailwind UI](https://www.tailwindui.com/), не бесплатный
 
-Возможно, эти UI-библиотеки выглядят более устаревшими по сравнению с остальными:
-
-- [Ant Design](https://ant.design/)
-- [Semantic UI](https://react.semantic-ui.com/)
-- [React Bootstrap](https://react-bootstrap.github.io/)
-- [Reactstrap](https://reactstrap.github.io/?path=/story/home-installation--page)
+Поклонникам Bootstrap по-прежнему доступен [React Bootstrap](https://react-bootstrap.github.io/), если нужен именно этот язык дизайна.
 
 ## Библиотеки анимаций для React
 
 Любая анимация в веб-приложении начинается с CSS. Но довольно быстро становится понятно, что CSS-анимации могут закрывать не все требования. Среди популярных библиотек анимаций для React:
 
-- [Motion](https://motion.dev/), самая рекомендуемая, ранее Framer Motion
-- [react-spring](https://www.react-spring.dev/)
+- [Motion](https://motion.dev/), фактический стандарт, ранее Framer Motion; v12 с полной поддержкой React 19
+- [react-spring](https://www.react-spring.dev/), нишевый выбор для анимации на физике
+- [GSAP](https://gsap.com/), теперь под лицензией MIT после покупки Webflow; хорош для сложной анимации на таймлайнах
 
 ## Визуализация и библиотеки графиков в React
 
 Если вы действительно хотите строить графики с нуля, без [D3](https://d3js.org/) почти не обойтись. Это низкоуровневая библиотека визуализации, которая дает все необходимое для создания впечатляющих графиков. Но изучение D3 — отдельное приключение, поэтому многие разработчики выбирают библиотеку графиков для React, которая делает почти все за них в обмен на меньшую гибкость. Популярные решения:
 
-- [Recharts](http://recharts.org), личная рекомендация
+- [Recharts](http://recharts.org), личная рекомендация; на нем построены графики shadcn/ui
     - Готовые графики из коробки
     - Отличная компонуемость
     - Опциональная настройка благодаря выборочной компонуемости
+- [Tremor](https://tremor.so/), готовые стилизованные графики в эстетике shadcn/ui; популярен для SaaS-дашбордов
 - [visx](https://github.com/airbnb/visx)
     - Ближе к низкоуровневому D3, чем к высокоуровневой абстракции
     - Более крутая кривая обучения
     - Больше готовых графиков, но сложнее настраивать
-- [Victory](https://formidable.com/open-source/victory/)
 - [nivo](https://nivo.rocks/)
 - [react-chartjs](https://github.com/reactchartjs/react-chartjs-2)
+- [Victory](https://formidable.com/open-source/victory/), разработка замедлилась; основная активная работа сейчас идет в Victory Native XL
 
 ## Библиотеки форм в React
 
 Самая популярная библиотека для форм в React с большим отрывом — [React Hook Form](https://react-hook-form.com/). В ней есть все необходимое: валидация, где [zod](https://github.com/colinhacks/zod) остается самым популярным вариантом, отправка формы, управление состоянием формы и многое другое. Это отличная библиотека, чтобы начать работать с формами в React.
 
-Перспективная альтернатива — [Conform](https://conform.guide/), который лучше интегрируется с full-stack приложениями.
+Две альтернативы, которые стоит знать: [TanStack Form](https://tanstack.com/form) стабилен и быстро набирает позиции, особенно если нужны типобезопасные сложные формы или вы уже используете остальную экосистему TanStack. [Conform](https://conform.guide/) лучше всего подходит для progressively enhanced форм на server actions в Next.js App Router или в режиме фреймворка React Router.
 
-Также можно использовать [Formik](https://github.com/jaredpalmer/formik) или [React Final Form](https://final-form.org/react). Если вы используете React UI-библиотеку, посмотрите, как она интегрируется с этими библиотеками форм.
+Formik или React Final Form еще можно встретить в существующих кодовых базах, но оба фактически не поддерживаются и не рекомендуются для новых проектов.
 
 **Рекомендации:**
 
@@ -11706,18 +12255,19 @@ const Headline = ({ title }) => <BlueHeadline>{title}</BlueHeadline>;
 
 ## Структура кода в React
 
-Если вы хотите поддерживать единый и здравый стиль кода, используйте [ESLint](https://eslint.org/) в React-проекте. Линтер вроде ESLint принуждает к определенному стилю кода. Например, через ESLint можно потребовать следовать популярным руководствам по стилю. Его также можно интегрировать в IDE или редактор, и он будет показывать каждую ошибку.
+Если вы хотите поддерживать единый и здравый стиль кода, используйте [ESLint](https://eslint.org/) в React-проекте. Линтер вроде ESLint принуждает к определенному стилю кода. Например, через ESLint можно потребовать следовать популярным руководствам по стилю. Его также можно интегрировать в IDE или редактор, и он будет показывать каждую ошибку. ESLint v9 с flat config — текущий вариант по умолчанию, и экосистема typescript-eslint догнала его.
 
 Если вы хотите поддерживать единый формат кода, используйте [Prettier](https://github.com/prettier/prettier) в React-проекте. Это форматтер кода с выраженным мнением о стиле и небольшим числом дополнительных настроек. Его можно интегрировать в редактор или IDE, чтобы код форматировался при каждом сохранении. Prettier не заменяет ESLint, но хорошо с ним интегрируется.
 
 <!-- <ReadMore label="Feature-based архитектура React" link="/react-feature-architecture/" /> -->
 
-Возможно, восходящей звездой 2026 года станет [Biome](https://biomejs.dev/), ранее Rome. ESLint и Prettier не самые любимые инструменты, когда речь заходит об их настройке и особенно совместной работе. Но они нужны практически каждому веб-разработчику в повседневной работе. Biome хочет стать альтернативой Prettier и ESLint, предлагая быстрый, написанный на Rust набор инструментов «все в одном».
+Интересная история 2026 года — замены на Rust и Go. [oxlint](https://oxc.rs/) — гораздо более быстрая замена ESLint, которая переиспользует существующую экосистему плагинов ESLint (API плагинов в альфе, но уже запускает около 99.5% существующих плагинов), а его парный форматтер [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) — совместимая с Prettier замена, примерно в 30 раз быстрее Prettier. Правила oxlint с учетом типов работают на [tsgolint](https://github.com/oxc-project/tsgolint), построенном на tsgo от Microsoft ([TypeScript 7.0 в бете с апреля 2026 года](https://github.com/microsoft/typescript-go), в 7–10 раз более быстрая замена `tsc`). Моя рекомендация для новых проектов в 2026 году — oxlint + oxfmt, с честной оговоркой, что oxfmt в бете, а oxlint с учетом типов в альфе. Их можно использовать в продакшене, но стоит понимать, на что вы соглашаетесь. Если сегодня нужен один стабильный инструмент в одном бинарнике, [Biome](https://biomejs.dev/) v2 закрывает линтинг и форматирование в одном инструменте, с правилами с учетом типов и стабильным API плагинов.
 
 **Рекомендации:**
 
-- ESLint + Prettier
-- Опционально посмотрите Biome
+- Новые проекты с заделом на будущее: oxlint + oxfmt, а tsgo для быстрой проверки типов, когда он выйдет стабильным
+- Один стабильный инструмент в одном бинарнике уже сегодня: Biome v2
+- Зрелый, богатый плагинами и консервативный вариант: ESLint + Prettier
 
 ## Авторизация в React
 
@@ -11727,54 +12277,49 @@ const Headline = ({ title }) => <BlueHeadline>{title}</BlueHeadline>;
 
 Лучший учебный опыт — самостоятельно реализовать full-stack приложение с авторизацией, например в [The Road to Next](https://www.road-to-next.com/). Но поскольку авторизация несет много рисков безопасности и множество мелких нюансов, о которых знают не все, в продакшене я бы рекомендовал использовать сторонний сервис авторизации:
 
-- [Lucia](https://lucia-auth.com/), ресурс
-- Oslo: Auth and Cryptography
-- Arctic: OAuth 2.0 с поддержкой 50+ провайдеров
-- [Better Auth](https://www.better-auth.com/)
-- [Auth.js](https://authjs.dev/)
-- [Clerk](https://clerk.com/), платный, или [Kinde](https://kinde.com/), платный
-- [Supabase Auth](https://supabase.com/docs/guides/auth/overview)
-- [AuthKit](https://www.authkit.com/)
-- [Auth0](https://auth0.com/)
-- [AWS Cognito](https://aws.amazon.com/cognito/)
+- [Better Auth](https://www.better-auth.com/), фактический open-source выбор для self-hosted авторизации в 2026 году; [Arctic](https://arcticjs.dev/) — отдельный OAuth-хелпер, который хорошо с ним сочетается
+- [Auth.js](https://authjs.dev/), v5, ранее NextAuth; мейнтейнеры теперь направляют новые проекты к Better Auth
+- [Clerk](https://clerk.com/), платный, или [Kinde](https://kinde.com/), платный, также включает feature flags и биллинг
+- [AuthKit](https://www.authkit.com/) от WorkOS, hosted-вход плюс enterprise SSO/SCIM, если позже понадобятся B2B-функции
+- [Stack Auth](https://stack-auth.com/), open-source альтернатива Clerk, которую можно развернуть самостоятельно
+- [Supabase Auth](https://supabase.com/docs/guides/auth/overview), [Convex Auth](https://labs.convex.dev/auth) или [Firebase Auth](https://firebase.google.com/), часто самый простой путь, если вы уже используете эти бэкенды
+- [Auth0](https://auth0.com/) или [AWS Cognito](https://aws.amazon.com/cognito/), для enterprise и AWS
 
 ## Серверная часть для React
 
-Поскольку React все сильнее движется на сервер, естественная среда для React-проекта — метафреймворк вроде Next.js, чаще для динамических веб-приложений, или Astro, чаще для статических сайтов. React Router, ранее Remix, и TanStack Start тоже хорошие альтернативы, но они находятся на более ранних стадиях разработки.
+Поскольку React все сильнее движется на сервер, естественная среда для React-проекта — метафреймворк вроде Next.js, чаще для динамических веб-приложений, или Astro, чаще для статических сайтов. React Router v7 (объединенная линия Remix и React Router) и TanStack Start (v1.0 с марта 2026 года) — такие же полноценные full-stack варианты.
 
-Если вы по разным причинам не можете использовать full-stack фреймворк, но все еще можете использовать JS/TS, стоит посмотреть на [tRPC](https://trpc.io/) или [Hono](https://hono.dev/). Отдельного упоминания заслуживает старый добрый, но самый популярный серверный фреймворк для Node.js — [Express](https://expressjs.com/). Другие альтернативы: [Fastify](https://fastify.dev/), [Nest](https://nestjs.com/) или [Elysia](https://elysiajs.com/).
+Если вы по разным причинам не можете использовать full-stack фреймворк, но все еще хотите оставаться в JS/TS, [Hono](https://hono.dev/) — ведущий вариант с приоритетом edge-рантайма в 2026 году, а [tRPC](https://trpc.io/) v11 дает сквозную типобезопасность поверх любого из них. [Express](https://expressjs.com/) остается старой рабочей лошадкой и выпустил v5 в конце 2024 года с современным middleware на async/await. Другие альтернативы: [Fastify](https://fastify.dev/), [NestJS](https://nestjs.com/) и [Elysia](https://elysiajs.com/) (с приоритетом Bun).
 
 Отдельного упоминания также заслуживают [Koa](https://koajs.com/) и [Hapi](https://hapi.dev/).
 
 ## React и база данных
 
-Это не привязано к React напрямую, но поскольку full-stack React-приложения становятся все популярнее, React ближе к слою базы данных, чем когда-либо. Разрабатывая любое Next.js-приложение, вы, скорее всего, будете работать с ORM для базы данных. Самый популярный выбор ORM сегодня — [Prisma](https://www.prisma.io/). Набирающая популярность альтернатива — [Drizzle ORM](https://orm.drizzle.team/).
-
-Другие альтернативы: [Kysely](https://kysely.dev/) и [database-js](https://github.com/planetscale/database-js), только PlanetScale.
+Это не привязано к React напрямую, но поскольку full-stack React-приложения становятся все популярнее, React ближе к слою базы данных, чем когда-либо. Разрабатывая любое Next.js-приложение, вы, скорее всего, будете работать с ORM для базы данных. Два основных претендента — [Drizzle ORM](https://orm.drizzle.team/) (обогнал Prisma по еженедельным загрузкам в конце 2025 года; выбор по умолчанию для serverless и edge) и [Prisma](https://www.prisma.io/) (все еще самая зрелая экосистема и безопасный выбор для команд, которым нужен набор «из коробки»). Более легкий вариант — [Kysely](https://kysely.dev/), query builder, а не полноценный ORM.
 
 <!-- <ReadMore label="Тренды веб-разработки" link="/web-development-trends/" /> -->
 
-Если говорить о выборе базы данных, Supabase или Firebase — подходящие провайдеры баз данных. Supabase со своим PostgreSQL можно развернуть самостоятельно или использовать как платный сервис.
+Если говорить о выборе базы данных, [Supabase](https://supabase.com/) (Postgres) и [Firebase](https://firebase.google.com/) остаются популярными all-in-one бэкендами. [Convex](https://www.convex.dev/) стал сильной реактивной альтернативой с первоклассными React-хуками, если нужны база данных и бэкенд в одном пакете.
 
-Популярные бессерверные базы данных: [PlanetScale](https://planetscale.com/), платный, [Neon](https://neon.tech/), [Xata](https://xata.io/) и [Turso](https://turso.tech/).
+Популярные бессерверные базы данных: [Neon](https://neon.tech/) (куплен Databricks в 2025 году, продолжает работать), [Turso](https://turso.tech/) (libSQL на edge, стек 2026 года по умолчанию в паре с Hono и Drizzle на Cloudflare Workers) и [Xata](https://xata.io/) (в 2025 году развернулся к open-source Postgres для AI- и агентных нагрузок). [PlanetScale](https://planetscale.com/) все еще существует, но после закрытия hobby-тарифа в 2024 году стал только enterprise.
 
 ## Размещение React-приложений
 
 Развертывание и размещение React-приложения похожи на развертывание любого другого веб-приложения. Если вам нужен полный контроль над окружением, можно рассмотреть сервисы вроде [Digital Ocean](https://m.do.co/c/fb27c90322f3) или [Hetzner](https://www.hetzner.com/). Эти варианты позволяют управлять инфраструктурой самостоятельно.
 
-Если вы предпочитаете подход без ручного управления инфраструктурой, где хостинг-платформа управляет всем за вас, [Vercel](https://vercel.com/) — сильный вариант, особенно для проектов на Next.js.
+Если вы предпочитаете подход без ручного управления инфраструктурой, где хостинг-платформа управляет всем за вас, [Vercel](https://vercel.com/) дает самый гладкий опыт для проектов на Next.js. Учитывайте компромиссы: бесплатный тариф не разрешает коммерческое использование, а превышения по трафику и вызовам функций на масштабе могут накапливаться. [Netlify](https://www.netlify.com/) — ближайший прямой конкурент с более дружелюбной ценой за место.
 
-Для промежуточного варианта [Coolify](https://coolify.io/) предлагает отличное решение: сохраняет часть автономии и одновременно упрощает многие задачи хостинга.
+Для промежуточного self-hosted варианта [Coolify](https://coolify.io/) стал ведущим open-source PaaS в этой категории, с сервисами в один клик для большей части стека, который иначе пришлось бы собирать вручную. [Cloudflare](https://www.cloudflare.com/) все чаще становится полноценным местом для full-stack React через Workers, Pages, R2 и D1, с агрессивным бесплатным трафиком, который трудно повторить.
 
-Если вы уже используете сторонний бэкенд-сервис вроде Firebase или Supabase, проверьте, предлагают ли они также хостинг. Другие популярные провайдеры хостинга: [Render](https://render.com/), [Fly.io](https://fly.io/), [Railway](https://railway.app/) или напрямую CloudFlare/AWS/Azure/Google Cloud.
+Если вы уже используете сторонний бэкенд-сервис вроде Firebase или Supabase, проверьте, предлагают ли они также хостинг. Другие популярные провайдеры хостинга: [Render](https://render.com/), [Fly.io](https://fly.io/), [Railway](https://railway.app/) или напрямую AWS/Azure/Google Cloud.
 
 ## Тестирование в React
 
-Основа тестирования React-приложения — тестовый фреймворк вроде [Vitest](https://vitest.dev/), рекомендуемый вариант, или [Jest](https://github.com/facebook/jest). Он дает запуск тестов, библиотеку утверждений, а также слежение за вызовами, моки и заглушки. Все, что нужно в комплексном тестовом фреймворке.
+Основа тестирования React-приложения — тестовый фреймворк вроде [Vitest](https://vitest.dev/), рекомендуемый вариант (v3 поставляет зрелый browser mode на Playwright/WebdriverIO), или [Jest](https://github.com/facebook/jest) (v30, все еще актуален для legacy CommonJS и React Native, где поддержка Vitest ограничена). Любой из них дает запуск тестов, библиотеку утверждений, а также слежение за вызовами, моки и заглушки. Все, что нужно в комплексном тестовом фреймворке.
 
 Со временем вы, скорее всего, начнете использовать популярную React Testing Library (RTL), которая работает внутри окружения вашего тестового фреймворка и является полноценной библиотекой тестирования для React. RTL позволяет рендерить компоненты и симулировать события на HTML-элементах. После этого тестовый фреймворк используется для проверок.
 
-Когда нужно выбрать инструмент для сквозного (E2E) тестирования React, два самых часто рекомендуемых и популярных варианта — [Playwright](https://playwright.dev/), рекомендуемый, и Cypress. Оба позволяют автоматизировать и симулировать пользовательские действия в браузере, чтобы убедиться, что React-приложение ведет себя ожидаемо с точки зрения пользователя.
+Для сквозного (E2E) тестирования React [Playwright](https://playwright.dev/) — явный вариант по умолчанию в 2026 году, с доминирующей долей новых внедрений. Cypress все еще хороший выбор, если команда уже вложилась в него или хочет его DX компонентного тестирования. Оба инструмента позволяют автоматизировать и симулировать пользовательские действия в браузере, чтобы убедиться, что React-приложение ведет себя ожидаемо с точки зрения пользователя.
 
 **Рекомендации:**
 
@@ -11784,25 +12329,27 @@ const Headline = ({ title }) => <BlueHeadline>{title}</BlueHeadline>;
 
 ## React и иммутабельные структуры данных
 
-Обычный JavaScript дает много встроенных инструментов, чтобы работать со структурами данных так, будто они неизменяемые. Но если вам и вашей команде нужно явно обеспечивать неизменяемость структур данных, самый популярный выбор — [Immer](https://github.com/immerjs/immer).
+Обычный JavaScript дает много встроенных инструментов, чтобы работать со структурами данных так, будто они неизменяемые. Но если вам и вашей команде нужно явно обеспечивать неизменяемость структур данных, самый популярный выбор — [Immer](https://github.com/immerjs/immer). [Mutative](https://github.com/unadlib/mutative) — drop-in альтернатива с тем же draft API, но заметно более быстрым рантаймом, если важна производительность. С автоматической мемоизацией React Compiler случай для ручной неизменяемости в коде компонентов сузился; Immer теперь полезнее всего внутри Redux Toolkit и паттернов reducer.
 
 ## Интернационализация в React
 
 Когда речь заходит об интернационализации i18n для React-приложения, нужно думать не только о переводах, но и о формах множественного числа, форматировании дат и валют, а также о множестве других вещей. Самые популярные библиотеки для этого:
 
-- [FormatJS](https://github.com/formatjs/formatjs)
-- [react-i18next](https://github.com/i18next/react-i18next)
-- [Lingui](https://lingui.dev/)
-- [next-intl](https://next-intl.dev/), для Next.js
+- [react-i18next](https://github.com/i18next/react-i18next), безопасный вариант по умолчанию с самой большой экосистемой
+- [next-intl](https://next-intl.dev/), стандартный выбор для Next.js
+- [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs), compile-time, типобезопасные функции `m.key()`; tree-shakable, часто заметно меньшие бандлы, чем у runtime-библиотек
+- [Lingui](https://lingui.dev/), compile-time сообщения, любим командами, которые работают с PO-файлами
+- [FormatJS](https://github.com/formatjs/formatjs), все еще поддерживается, но сейчас в основном legacy-выбор
 
 ## Редакторы форматированного текста в React
 
-Когда речь заходит о редакторах форматированного текста в React, на ум приходят такие варианты:
+Когда речь заходит о редакторах форматированного текста в React, варианты, которые я бы рассматривал в 2026 году:
 
-- [TipTap](https://tiptap.dev/)
-- [Plate](https://platejs.org/)
-- [Lexical](https://lexical.dev/)
-- [Slate](https://www.slatejs.org/)
+- [Tiptap](https://tiptap.dev/), вариант по умолчанию; v3 поставляет SSR/JSX, а основные расширения под лицензией MIT, с опциональным Tiptap Cloud для AI и совместной работы
+- [BlockNote](https://www.blocknotejs.org/), блочный редактор в стиле Notion поверх Tiptap, со встроенной совместной работой на Yjs; выбор, когда нужен UX «как в Notion» из коробки
+- [Plate](https://platejs.org/), v49+, вариант, родной для shadcn/ui
+- [Lexical](https://lexical.dev/), при поддержке Meta; на нем работают Facebook, Instagram и WhatsApp Web
+- [Slate](https://www.slatejs.org/), низкоуровневый движок, на котором построен Plate
 
 ## Платежи в React
 
@@ -11813,62 +12360,65 @@ const Headline = ({ title }) => <BlueHeadline>{title}</BlueHeadline>;
 - [React Stripe Elements](https://github.com/stripe/react-stripe-js)
 - [Stripe Checkout](https://stripe.com/docs/payments/checkout)
 
-Другие платежные провайдеры — [Braintree](https://www.braintreepayments.com/), PayPal, и [Lemon Squeezy](https://www.lemonsqueezy.com/), Stripe, которые были приобретены конкурентами.
+Если нужен Merchant of Record (провайдер сам берет на себя налог с продаж, VAT и compliance), в 2026 году стоит знать такие варианты:
+
+- [Paddle](https://www.paddle.com/), устоявшийся MoR для SaaS
+- [Polar.sh](https://polar.sh/), open-source, быстро растет среди indie- и devtool-основателей
+- [Lemon Squeezy](https://www.lemonsqueezy.com/), куплен Stripe в 2024 году; все еще работает независимо, хотя собственный Managed Payments от Stripe теперь пересекается с ним
+- [Braintree](https://www.braintreepayments.com/), принадлежит PayPal
 
 ## Время в React
 
 Если ваше React-приложение часто работает с датами, временем и часовыми поясами, стоит использовать отдельную библиотеку, чтобы эффективно управлять этими аспектами. Вот несколько вариантов:
 
-- [date-fns](https://github.com/date-fns/date-fns)
+- [date-fns](https://github.com/date-fns/date-fns), v4 добавил нативную поддержку часовых поясов
 - [Day.js](https://github.com/iamkun/dayjs)
+
+Главная новость для нового кода — [Temporal API](https://github.com/tc39/proposal-temporal), который достиг TC39 Stage 4 в марте 2026 года и теперь входит в ES2026. Он нативно есть в свежих Chrome, Firefox и Edge (Safari пока догоняет). Temporal — стандартная замена date-fns и Day.js, когда целевые рантаймы это позволяют; пока же date-fns и Day.js остаются практичным мостом.
 
 ## Десктопные приложения на React
 
-[Electron](https://www.electronjs.org/) и [Tauri](https://github.com/tauri-apps/tauri) — основные фреймворки для кроссплатформенных десктопных приложений.
+[Tauri](https://tauri.app/) — рекомендация по умолчанию для новых кроссплатформенных десктопных приложений в 2026 году: Tauri 2.0 дает первоклассную поддержку iOS и Android, а итоговые бинарники примерно на порядок меньше Electron и потребляют заметно меньше памяти. [Electron](https://www.electronjs.org/) остается безопасным выбором, когда нужны зрелая экосистема и предсказуемое поведение Chromium (каждое приложение в духе VS Code, Slack и Discord).
 
 ## Загрузка файлов в React
 
 - Поле ввода с `type="file"`
-- [react-dropzone](https://react-dropzone.js.org/)
+- [react-dropzone](https://react-dropzone.js.org/), все еще стандартный headless dropzone; поддержка стала легче, но настоящей замены так и не появилось
 
 ## Письма в React
 
 Рендеринг писем — боль, если использовать только HTML. К счастью, есть библиотеки, которые помогают создавать адаптивные HTML-письма с React-компонентами:
 
-- [react-email](https://react.email/), рекомендация
-- [mjml](https://mjml.io/)
-- [Mailing](https://www.mailing.run/)
-- [jsx-email](https://jsx.email/)
+- [react-email](https://react.email/), рекомендация; фактический стандарт от команды Resend
+- [jsx-email](https://jsx.email/), архитектура плагинов с приоритетом Tailwind, главная альтернатива react-email
 
-Если вы ищете сервис для отправки писем, посмотрите на [Resend](https://resend.com/), [Postmark](https://postmarkapp.com/), [SendGrid](https://sendgrid.com/) или [Mailgun](https://www.mailgun.com/).
+Если вы ищете сервис для отправки писем, [Resend](https://resend.com/) — мой главный выбор в 2026 году благодаря опыту разработки и тесной интеграции с react-email. [Postmark](https://postmarkapp.com/) — давний специалист по транзакционным письмам, [Plunk](https://www.useplunk.com/) — open-source вариант с self-hosting, а более старые тяжеловесы Twilio [SendGrid](https://sendgrid.com/) и [Mailgun](https://www.mailgun.com/) все еще подходят для enterprise-объемов.
 
 ## Перетаскивание в React
 
-Лично я использовал [наследника react-beautiful-dnd](https://github.com/hello-pangea/dnd) и не могу сказать о нем ничего плохого. Популярная альтернатива, которая дает гораздо больше гибкости и возможностей, но за счет более крутой кривой обучения, — [dnd kit](https://dndkit.com/).
+Лично я использовал [наследника react-beautiful-dnd](https://github.com/hello-pangea/dnd) и не могу сказать о нем ничего плохого. Он все еще активно поддерживается и хорош для перестановки списков. Популярная альтернатива, которая дает гораздо больше гибкости и возможностей, но за счет более крутой кривой обучения, — [dnd kit](https://dndkit.com/). После тихого периода в 2023–2024 годах dnd kit снова выпускает релизы в 2025–2026 годах с переработанными основными пакетами, так что вопрос «он умер?» закрыт. Для производительной работы без привязки к фреймворку стоит посмотреть и на [Pragmatic drag-and-drop](https://github.com/atlassian/pragmatic-drag-and-drop) от Atlassian.
 
 ## Мобильная разработка с React
 
-Главное решение для переноса React из веба в мобильную разработку — все еще [React Native](https://facebook.github.io/react-native/). Самый популярный фреймворк для создания React Native приложений — Expo. Если вам нужны единые компоненты для веба и мобильных приложений, стоит посмотреть на [Tamagui](https://tamagui.dev/).
+Основное решение для переноса React из веба в мобильную разработку — [React Native](https://facebook.github.io/react-native/), и в 2026 году большинство команд просто говорят «Expo», потому что Expo фактически стал фреймворком React Native по умолчанию. New Architecture в React Native теперь включена по умолчанию и является путем вперед. Если нужны единые компоненты для веба и мобильных приложений, [Tamagui](https://tamagui.dev/) — ведущая универсальная система стилей. [Solito](https://solito.dev/) связывает React Navigation и Next.js, если нужна одна кодовая база, которая действительно работает везде.
 
 ## React VR/AR
 
-С React можно погружаться в виртуальную или дополненную реальность. Честно говоря, я не использовал ни одну из этих библиотек, и большинство из них находится на ранней, экспериментальной стадии, но вот варианты, которые я знаю, когда речь идет об AR/VR в React:
+С React можно погружаться в виртуальную или дополненную реальность. Честно говоря, я не использовал ни одну из этих библиотек, но вот варианты, к которым я бы обратился в 2026 году, когда речь идет об AR/VR в React:
 
-- [react-three-fiber](https://github.com/pmndrs/react-three-fiber), популярная 3D-библиотека, хотя я видел и VR-примеры
-- [react-360](https://facebook.github.io/react-360/), архивирован
-- [aframe-react](https://github.com/supermedium/aframe-react), больше не поддерживается
+- [react-three-fiber](https://github.com/pmndrs/react-three-fiber), Poimandres; React-рендерер для Three.js
+- [@react-three/drei](https://github.com/pmndrs/drei), необходимые хелперы в паре с react-three-fiber
+- [@react-three/xr](https://github.com/pmndrs/xr), снова Poimandres; фактический ответ для VR/AR в React в 2026 году: hit testing, anchors, определение mesh/plane и эмулятор Quest
 
 ## Прототипирование дизайна для React
 
-Если вы приходите из UI/UX, можно использовать инструмент для быстрого прототипирования новых React-компонентов, макетов или UI/UX-концепций. Лично я использую [Figma](https://www.figma.com/). Для грубых, но легких набросков мне нравится [Excalidraw](https://excalidraw.com/), другие предпочитают [tldraw](https://www.tldraw.com/).
+Для React-разработчиков в 2026 году AI-генераторы UI заменили ручные наброски как самый быстрый путь от идеи к рабочему компоненту. [v0](https://v0.dev/) от Vercel — вариант по умолчанию: он генерирует production-quality React с Tailwind и shadcn/ui и теперь включает полноценный редактор, интеграцию с Git и подключения к базам данных. [Lovable](https://lovable.dev/) — альтернатива для выпуска full-stack MVP (React + Supabase) целиком, а [Bolt.new](https://bolt.new/) стоит посмотреть, если нужна гибкость фреймворка и выполнение в браузере. Для разовых компонентов в чате трудно превзойти Claude Artifacts.
+
+При работе с дизайнерами [Figma](https://www.figma.com/) остается стандартом передачи макетов. Figma Make (из промпта в React) и Code Connect (связывает компоненты Figma с реальной кодовой базой) закрыли большую часть разрыва между дизайном и кодом, который раньше закрывали Anima, Locofy и Builder.io.
 
 ## Документация React-компонентов
 
-Если вы отвечаете за документацию компонентов, есть разные аккуратные инструменты документирования React-компонентов. Я использовал [Storybook](https://storybook.js.org/) во многих проектах и отношусь к нему нейтрально. О других решениях тоже слышал хорошее:
-
-- [Docusaurus](https://github.com/facebook/docusaurus)
-- [Styleguidist](https://github.com/styleguidist/react-styleguidist)
-- [React Cosmos](https://reactcosmos.org/)
+Если вы отвечаете за документацию компонентов, есть разные аккуратные инструменты документирования React-компонентов. Я использовал [Storybook](https://storybook.js.org/) во многих проектах и отношусь к нему нейтрально. Storybook 9 поставляется со встроенным тестированием на Vitest и заметно меньшим размером установки, чем ранние версии. Более легкая альтернатива только для React, которую стоит знать, — [Ladle](https://ladle.dev/), у него гораздо более быстрый холодный старт. [React Cosmos](https://reactcosmos.org/) все еще существует для команд, которые уже его используют, а [Docusaurus](https://github.com/facebook/docusaurus) закрывает более общий случай сайта документации.
 
 В итоге React-экосистема работает как гибкий фреймворк вокруг React. Она позволяет осознанно выбирать, какие библиотеки подключать, начинать с малого и добавлять библиотеки по мере появления конкретных задач. И наоборот: если одного React достаточно для ваших требований, можно сохранить легкую конфигурацию и использовать только основную библиотеку.
 
@@ -14198,6 +14748,10 @@ URL: https://bnd.by/docs/ai/ai-api-v-brauzere/
 
 Материал подготовлен Юрием Бондаренко. Источники: [https://developer.chrome.com/docs/ai/built-in/overview](https://developer.chrome.com/docs/ai/built-in/overview), [https://developer.chrome.com/docs/ai/built-in-apis](https://developer.chrome.com/docs/ai/built-in-apis), [https://developer.chrome.com/docs/ai/get-started](https://developer.chrome.com/docs/ai/get-started). Остальные источники указаны в конце страницы. Дата публикации: 2026-05-11.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Статус Built-in AI обновился: Translator доступен в Chrome 138 на десктопе и в Chrome 161 на Android, Language Detector — в Chrome 138 на десктопе и в Chrome 157 на Android. Prompt API для веба указан как Chrome 148, для расширений — Chrome 138. Начиная с Chrome 160 неиспользуемые встроенные модели удаляются через 45 дней. Модели foundation по-прежнему рассчитаны на десктоп.
+
 <script type="module" src="/bndby-chatbot.js"></script>
 
 !!!example "Пример чат-бота"
@@ -14236,17 +14790,19 @@ Built-in AI — это набор Web API, которые запускаются
 
 На момент написания экосистема выглядит так:
 
-- Стабильно в Chrome 138+ (Web + Extensions): `LanguageDetector`, `Translator`, `Summarizer`.
-- `Prompt API`: доступен в Extensions раньше, для Web‑ rollout запланирован в более поздних версиях (в статус‑таблицах указан Chrome 148).
-- `Writer` / `Rewriter` / `Proofreader`: находятся в ранних стадиях (developer/origin trial).
+- `Translator`: стабильно в Chrome 138 на десктопе и в Chrome 161 на Chrome для Android, включая Custom Tabs. Android WebView и Android Automotive не поддерживаются. В расширениях — с Chrome 138.
+- `LanguageDetector`: стабильно в Chrome 138 на десктопе и в Chrome 157 на Chrome для Android, включая Custom Tabs. Android WebView не поддерживается. В расширениях — с Chrome 138.
+- `Summarizer`: стабильно в Chrome 138 для веба и расширений.
+- `Prompt API`: в таблице статуса для веба указан Chrome 148 с Intent to Ship, для расширений — Chrome 138. Текст страницы статуса по-прежнему описывает веб-сценарий как origin trial. Параметры сэмплирования для веба остаются в origin trial.
+- `Writer` / `Rewriter` / `Proofreader`: developer trial и для веба, и для расширений.
 
-Практический вывод: для обычных веб‑приложений сейчас надёжнее опираться на `LanguageDetector`, `Translator`, `Summarizer`. Генеративные сценарии стоит строить гибридно: использовать локально при доступности и переключаться на сервер при отсутствии поддержки.
+Практический вывод: для обычных веб‑приложений надёжнее опираться на `LanguageDetector`, `Translator` и `Summarizer`. Генеративные сценарии стоит строить гибридно: использовать локально при доступности и переключаться на сервер при отсутствии поддержки.
 
 ![Статус и набор Built-in AI API](./chrome-built-in-apis-cover.png)
 
 ## Ограничения и требования
 
-1) Платформенная приоритетность: многие возможности рассчитаны в первую очередь на десктопы — мобильные устройства пока ограничены.
+1) Платформенная приоритетность: модели foundation доступны на десктопе и ноутбуках, а не на мобильных устройствах. Экспертные модели уже работают на Android: Language Detector с Chrome 157, Translator с Chrome 161 на поддерживаемых устройствах. Android WebView не поддерживается, для Translator также не поддерживается Android Automotive. Начиная с Chrome 160 Chrome автоматически удаляет встроенные модели, которыми не пользовались 45 дней подряд.
 
 2) Требования к железу и дисковому пространству. Для некоторых моделей у Chrome указываются существенные условия (в документации встречается ~22 ГБ для профиля Chrome), а также требования к RAM/CPU/GPU для корректной работы и быстрой загрузки.
 
@@ -19841,6 +20397,10 @@ URL: https://bnd.by/docs/%D0%BA%D0%B2%D0%B0%D0%BD%D1%82/basics-of-quantum-inform
 
 Перевод Юрия Бондаренко. Оригинал: [https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information). Дата публикации: 2026-05-02.
 
+!!! info "обновление от 26 декабря 2026"
+
+    В уроке про реализацию одиночных систем в Qiskit примеры умножения матриц переведены с `np.matmul` на оператор `@`, а в выводе версии указана Qiskit 2.2.3. Пояснение к `display` уточняет, что эта функция умеет показывать более богатое представление объекта.
+
 !["Hero image"](./hero.svg)
 
 Добро пожаловать на курс _Основы квантовой информации_ — первый курс из серии _Понимание квантовой информации и вычислений_, в которую входят следующие курсы:
@@ -20983,7 +21543,7 @@ print(__version__)
 Вывод:
 
 ```txt
-2.3.0
+2.2.3
 ```
 
 Если вы запускаете этот код в облачной среде Python, вам может потребоваться установить некоторые из следующих пакетов:
@@ -21036,12 +21596,12 @@ print(M)
 
 Обратите внимание, что весь код в рамках каждого урока этого курса предполагается запускать последовательно. Поэтому здесь нам не нужно снова импортировать `NumPy`, поскольку он уже был импортирован.
 
-Умножение матриц, включая умножение матрицы на вектор как частный случай, можно выполнить с помощью функции `matmul` из `NumPy`.
+Умножение матриц, включая умножение матрицы на вектор как частный случай, можно выполнить с помощью оператора `@`.
 
 ```python
-print(np.matmul(M1, ket1))
-print(np.matmul(M1, M2))
-print(np.matmul(M, M))
+print(M1 @ ket1)
+print(M1 @ M2)
+print(M @ M)
 ```
 
 Вывод:
@@ -21055,14 +21615,14 @@ print(np.matmul(M, M))
  [0.   0.25]]
 ```
 
-С визуальной точки зрения такое форматирование вывода оставляет желать лучшего. Одно из решений для случаев, когда нужен более аккуратный вид, — использовать функцию `array_to_latex` из Qiskit, из модуля `qiskit.visualization`. Обратите внимание, что в следующем коде мы используем универсальную функцию Python `display`. В отличие от неё, конкретное поведение `print` может зависеть от того, что именно выводится, как это происходит, например, с массивами, определёнными в `NumPy`.
+С визуальной точки зрения такое форматирование вывода оставляет желать лучшего. Одно из решений для случаев, когда нужен более аккуратный вид, — использовать функцию `array_to_latex` из Qiskit, из модуля `qiskit.visualization`. Обратите внимание, что в следующем коде мы используем универсальную функцию Python `display` (особенно в блокнотах), потому что она умеет отрисовывать объекты через более богатые представления, тогда как `print()` просто использует строковое представление объекта. Это похоже на то, как массивы `NumPy` дают собственное специальное форматирование, а списки Python используют представление по умолчанию.
 
 ```python
 from qiskit.visualization import array_to_latex
 
-display(array_to_latex(np.matmul(M1, ket1)))
-display(array_to_latex(np.matmul(M1, M2)))
-display(array_to_latex(np.matmul(M, M)))
+display(array_to_latex(M1 @ ket1))
+display(array_to_latex(M1 @ M2))
+display(array_to_latex(M @ M))
 ```
 
 Вывод:
@@ -27781,6 +28341,10 @@ URL: https://bnd.by/docs/js/errore/
 
 Перевод Юрия Бондаренко. Оригинал: [https://errore.org/](https://errore.org/). Дата публикации: 2026-02-18.
 
+!!! info "обновление от 26 декабря 2026"
+
+    В источнике появились разделы про AI-агентов, замену `try/finally` на `using` и `DisposableStack`, а также линтинг через lintcn и правило `no-unhandled-error`. В сравнении с Effect добавлено, что очистка ресурсов в errore делается через `using` и `DisposableStack.defer()`. neverthrow теперь описан как требующий отдельного плагина, без ссылки на конкретный eslint-плагин.
+
 ```ts
 const user = await getUser(id);
 if (user instanceof NotFoundError) {
@@ -27853,6 +28417,23 @@ fmt.Println(user.Name)  // Компилируется без проблем. П�
 // TypeScript + errore: забыть нельзя
 const user = await fetchUser(id);
 console.log(user.name); // Не скомпилируется, пока не обработаете ошибку.
+```
+
+## AI-агенты
+
+errore хорошо подходит AI-агентам, которые пишут код. Когда агент пишет код с `try-catch`, ошибки невидимы: агент может забыть блок `catch`, проглотить исключение или пропустить путь ошибки целиком. С errore **компилятор этого не позволит**. Каждая ошибка есть в типе возврата. Агент должен обработать её через `instanceof`, прежде чем сможет обратиться к значению. Необработанные ошибки становятся ошибками компиляции, а не сюрпризами во время выполнения, которые обнаруживаются в продакшене.
+
+Установите файл навыка:
+
+```bash
+npx skills add remorses/errore
+```
+
+Затем добавьте это в `AGENTS.md`:
+
+```text
+This codebase uses the errore.org convention.
+ALWAYS read the errore skill before editing any code.
 ```
 
 **Ошибки и null вместе.** `?.` и `??` работают естественно:
@@ -28051,6 +28632,62 @@ function createUser(input: unknown): ValidationError | User {
 }
 ```
 
+## try/finally → using
+
+У `try/finally` есть структурная проблема: **каждый ресурс добавляет уровень вложенности**. Два ресурса — два уровня отступа. Три — три. Бизнес-логика с каждым новым ресурсом уходит глубже, а код очистки разнесён по нескольким блокам `finally` далеко от места, где ресурс был получен.
+
+`await using` + `DisposableStack` это исправляет. Каждый ресурс — один вызов `cleanup.defer()` прямо рядом с местом создания. Функция остаётся плоской: отступ одинаковый и для одного ресурса, и для десяти. Очистка выполняется автоматически в обратном порядке при выходе из области видимости на любом пути: обычный return, ранний return с ошибкой или исключение.
+
+```ts
+async function importData(url: string, dbUrl: string) {
+    const db = await connectDb(dbUrl);
+    try {
+        const tmpFile = await createTempFile();
+        try {
+            const response = await fetch(url);
+            const data = await response.text();
+            await tmpFile.write(data);
+            await db.import(tmpFile.path);
+            return { rows: await db.count() };
+        } finally {
+            await tmpFile.delete();
+        }
+    } finally {
+        await db.close();
+    }
+}
+```
+
+```ts
+async function importData(
+    url: string,
+    dbUrl: string,
+): Promise<ImportError | { rows: number }> {
+    await using cleanup = new errore.AsyncDisposableStack();
+
+    const db = await connectDb(dbUrl).catch(
+        (e) => new ImportError({ reason: 'db connect', cause: e }),
+    );
+    if (db instanceof Error) return db;
+    cleanup.defer(() => db.close());
+
+    const tmpFile = await createTempFile();
+    cleanup.defer(() => tmpFile.delete());
+
+    const response = await fetch(url).catch(
+        (e) => new ImportError({ reason: 'fetch', cause: e }),
+    );
+    if (response instanceof Error) return response;
+
+    await tmpFile.write(await response.text());
+    await db.import(tmpFile.path);
+    return { rows: await db.count() };
+    // cleanup: tmpFile.delete() → db.close()
+}
+```
+
+errore поставляет полифиллы `DisposableStack` и `AsyncDisposableStack`, которые работают в любом рантайме. Используйте их с ключевыми словами TypeScript `using` / `await using` — нативная поддержка `DisposableStack` не нужна.
+
 ## Сравнение с neverthrow / better-result
 
 Эти библиотеки заворачивают значения в контейнер `Result<T, E>`. Вы создаёте результат через `ok()` и `err()`, а затем распаковываете через `.value` и `.error`:
@@ -28088,7 +28725,7 @@ console.log(user.name); // это уже сам пользователь
 
 **Ключевая идея:** `T | Error` уже кодирует успех/ошибку. Сужение типов в TypeScript делает всё остальное. Обёртка не нужна.
 
-neverthrow требует [eslint-плагин](https://github.com/mdbetancourt/eslint-plugin-neverthrow), чтобы ловить необработанные результаты. С errore сам TypeScript не позволит использовать значение, пока ошибка не проверена.
+neverthrow требует отдельный плагин, чтобы ловить необработанные результаты. С errore сам TypeScript не позволит использовать значение, пока ошибка не проверена.
 
 ## Сравнение с Effect.ts
 
@@ -28116,7 +28753,7 @@ if (posts instanceof Error) return [];
 return posts.filter((p) => p.published);
 ```
 
-**Используйте Effect**, когда нужны DI, структурированная конкурентность и полноценный FP-подход. **Используйте errore**, когда нужна только типобезопасная обработка ошибок без переписывания кодовой базы.
+**Используйте Effect**, когда нужны DI, структурированная конкурентность и полноценный FP-подход. **Используйте errore**, когда нужна только типобезопасная обработка ошибок без переписывания кодовой базы. Для очистки ресурсов Effect использует `Scope` + `acquireRelease` + `addFinalizer`. errore использует нативные `using` + `DisposableStack.defer()` — та же гарантия, без фреймворка.
 
 ## Философия нулевых зависимостей
 
@@ -28163,6 +28800,46 @@ export function parse(input: string): AST | ParseError;
 
 Ваша библиотека остаётся лёгкой. Пользователи получают типобезопасные ошибки без внедрения навязчивой обёртки.
 
+## Линтинг: закрываем последний пробел
+
+TypeScript ловит необработанные ошибки, когда вы обращаетесь к свойствам union-типа, но один случай он поймать не может: **отброшенные возвращаемые значения**. Если вызвать функцию, которая возвращает `Error | T`, и никуда не присвоить результат, TypeScript не пожалуется.
+
+[lintcn](https://github.com/remorses/lintcn) — это [shadcn](https://ui.shadcn.com/) для **типизированных** правил линтинга TypeScript. Правила добавляются по URL, исходники остаются у вас (Go-файлы в `.lintcn/`), и их можно свободно менять. Правила используют **проверку типов** TypeScript: они видят разрешённые типы, а не только синтаксис, поэтому ловят то, что синтаксические линтеры не видят.
+
+В lintcn есть правило `no-unhandled-error`, сделанное под соглашение errore. Оно помечает любое выражение-оператор, у которого тип возврата включает `Error`, а результат отброшен:
+
+```bash
+npm install -D lintcn
+npx lintcn add https://github.com/remorses/lintcn/tree/main/.lintcn/no_unhandled_error
+npx lintcn lint
+```
+
+Что помечается:
+
+```ts
+declare function getUser(id: string): Error | User;
+
+getUser('123'); // ошибка: значение с типом Error не обработано
+await fetchData('/api'); // ошибка: Promise<Error | Data> разрешён, но не проверен
+```
+
+Что **не** помечается:
+
+```ts
+// Присвоено — вы это проверите
+const user = getUser('123');
+if (user instanceof Error) return user;
+
+// Явно отброшено через void
+void getUser('123');
+
+// Возврат void/undefined — обрабатывать нечего
+console.log('hello');
+arr.push(1);
+```
+
+Поскольку правило использует проверку типов, оно помечает только вызовы, которые возвращают union с `Error`. Ложных срабатываний на функциях с возвратом `void`, например `console.log`, нет. Вместе с сужением через `instanceof` это даёт полную защиту: каждую ошибку нужно либо обработать, либо явно отбросить через `void`.
+
 <small>Источник: <https://errore.org/></small>
 
 ---
@@ -28179,6 +28856,10 @@ URL: https://bnd.by/docs/ai/agent-skills/
 
 
 Перевод Юрия Бондаренко. Оригинал: [https://agentskills.io/](https://agentskills.io/). Дата публикации: 2026-02-08.
+
+!!! info "обновление от 26 декабря 2026"
+
+    Спецификация уточнила правила имени навыка: допустимы цифры `0-9`. Поле `metadata` описано как отображение строковых ключей в строковые значения. Каталог навыка может содержать любые файлы сверх `SKILL.md`, а `scripts/`, `references/` и `assets/` остаются рекомендациями.
 
 ## Зачем нужны Agent Skills?
 
@@ -28285,12 +28966,12 @@ Use this skill when the user needs to work with PDF files...
 
 ```
 skill-name/
-└── SKILL.md          # Обязательно
+├── SKILL.md          # Обязательно: метаданные + инструкции
+├── scripts/          # Необязательно: исполняемый код
+├── references/       # Необязательно: документация
+├── assets/           # Необязательно: шаблоны, ресурсы
+└── ...               # Любые дополнительные файлы или каталоги
 ```
-
-!!!tip ""
-
-    Можно дополнительно включить [необязательные каталоги](#optional-directories): `scripts/`, `references/` и `assets/`.
 
 ### Формат SKILL.md
 
@@ -28339,7 +29020,7 @@ metadata:
 | `description` | Да | Максимум 1024 символа. Непустое. Описывает, что делает навык и когда его использовать. |
 | `license` | Нет | Название лицензии или ссылка на прилагаемый файл лицензии. |
 | `compatibility` | Нет | Максимум 500 символов. Указывает требования к среде: целевой продукт, системные пакеты, доступ к сети и т. д. |
-| `metadata` | Нет | Произвольное отображение ключ-значение для дополнительных метаданных. |
+| `metadata` | Нет | Произвольное отображение ключ-значение для дополнительных метаданных: ключи и значения — строки. |
 | `allowed-tools` | Нет | Список предварительно одобренных инструментов, которые может использовать навык, разделённый пробелами. Экспериментальное. |
 
 ##### Поле `name`
@@ -28347,7 +29028,7 @@ metadata:
 Обязательное поле `name`:
 
 - содержит от 1 до 64 символов;
-- может содержать только строчные буквенно-цифровые символы Unicode и дефисы (`a-z` и `-`);
+- может содержать только строчные буквенно-цифровые символы Unicode (`a-z`, `0-9`) и дефисы (`-`);
 - не начинается и не заканчивается символом `-`;
 - не содержит последовательных дефисов (`--`);
 - совпадает с именем родительского каталога.
@@ -28487,6 +29168,8 @@ allowed-tools: Bash(git:*) Bash(jq:*) Read
 Агент загрузит весь этот файл после принятия решения об активации навыка. Поэтому длинное содержимое `SKILL.md` стоит разделить на отдельные файлы, на которые можно ссылаться.
 
 ### Необязательные каталоги {#optional-directories}
+
+Каталог навыка может содержать любые файлы и каталоги сверх обязательного `SKILL.md`. Соглашения ниже — рекомендации по организации распространённых типов содержимого.
 
 #### `scripts/`
 
@@ -28812,6 +29495,10 @@ URL: https://bnd.by/docs/js/mathjax/
 
 Перевод Юрия Бондаренко. Оригинал: [https://math.meta.stackexchange.com/questions/5020/mathjax-basic-tutorial-and-quick-reference](https://math.meta.stackexchange.com/questions/5020/mathjax-basic-tutorial-and-quick-reference). Дата публикации: 2026-01-16.
 
+!!! info "обновление от 26 декабря 2026"
+
+    В справочнике уточнено, что апостроф особенно удобен для производных, например `f'(x)`. Названия LaTeX, AMS-LaTeX и TeX в ссылках и абзаце про Detexify теперь набраны как формулы.
+
 Чтобы попробовать форматирование, зайдите в пост-песочницу форматирования, выберите один из ответов с пометкой “free for editing” и используйте кнопку “edit”, чтобы редактировать ответ как угодно. Не забудьте вернуть всё как было, когда закончите, чтобы пост можно было использовать снова.
 
 1.  **Для формул в строке заключайте формулу в `$…$`. Для формул на отдельной строке используйте `$$…$$`.**
@@ -28828,7 +29515,7 @@ URL: https://bnd.by/docs/js/mathjax/
 
     - У некоторых греческих букв есть вариантные формы: `\epsilon` `\varepsilon` $\epsilon$, $\varepsilon$, `\phi` `\varphi` $\phi$, $\varphi$ и другие.
 
-3.  Для **верхних и нижних индексов** используйте `^` и `_`. Например, `x_i^2`: $x_i^2$, `\log_2 x`: $\log_2 x$. Для **штриха** используйте апостроф `x'` `x''` `x'''`: $x' x'' x'''$.
+3.  Для **верхних и нижних индексов** используйте `^` и `_`. Например, `x_i^2`: $x_i^2$, `\log_2 x`: $\log_2 x$. Для **штриха** используйте апостроф `x'` `x''` `x'''`: $x' x'' x'''$. Особенно это удобно для производных: `f'(x)` даёт $f'(x)$.
 
 4.  **Группы**. Верхние/нижние индексы и другие операции применяются только к следующей “группе”. “Группа” — это либо один символ, либо любая формула, заключённая в фигурные скобки `{…}`.
     - Если написать `10^10`, получится сюрприз: $10^10$. А `10^{10}` даёт то, что вы, вероятно, хотели: $10^{10}$.
@@ -28879,7 +29566,7 @@ URL: https://bnd.by/docs/js/mathjax/
 
     Нестандартные имена функций можно задавать с помощью `\operatorname{foo}(x)` $\operatorname{foo}(x)$.
 
-11. Существует огромное количество **специальных символов и обозначений**, слишком много, чтобы перечислять здесь; см. краткий список [LATEX and AMS-LATEX Symbols](https://pic.plover.com/MISC/symbols.pdf) от Dr. Emre Sermutlu или полный перечень [The Comprehensive LATEX Symbol List](https://www.ctan.org/tex-archive/info/symbols/comprehensive/symbols-a4.pdf) от Scott Pakin. Некоторые из самых распространённых:
+11. Существует огромное количество **специальных символов и обозначений**, слишком много, чтобы перечислять здесь; см. краткий список [$\rm\LaTeX$ and $\mathcal{A}_{\textstyle\!\mathcal{M}\!}\mathcal{S}$-$\rm\LaTeX$ Symbols](https://pic.plover.com/MISC/symbols.pdf) от Dr. Emre Sermutlu или полный перечень [The Comprehensive $\rm\LaTeX$ Symbol List](https://www.ctan.org/tex-archive/info/symbols/comprehensive/symbols-a4.pdf) от Scott Pakin. Некоторые из самых распространённых:
     - `\lt` `\gt` `\le` `\ge` `\neq` $\lt$, $\gt$, $\le$, $\ge$, $\neq$. Можно использовать `\not`, чтобы перечеркнуть почти что угодно: `\not\lt` $\not\lt$, но часто выглядит плохо.
     - `\times` `\div` `\pm` `\mp` $\times$, $\div$, $\pm$, $\mp$. `\cdot` — центральная точка: $x \cdot y$
     - `\cup` `\cap` `\setminus` `\subset` `\subseteq` `\subsetneq` `\supset` `\in` `\notin` `\emptyset` `\varnothing` $\cup$, $\cap$, $\setminus$, $\subset$, $\subseteq$, $\subsetneq$, $\supset$, $\in$, $\notin$, $\emptyset$, $\varnothing$
@@ -28893,7 +29580,7 @@ URL: https://bnd.by/docs/js/mathjax/
     - Используйте `\dots` для троеточия в $a_1, a_2, \dots, a_n$ и $a_1 + a_2 + \dots + a_n$
     - Рукописная строчная l — это `\ell` $\ell$.
 
-    Detexify позволяет нарисовать символ на веб‑странице и затем показывает TEX‑символы, которые на него похожи. Они не гарантированно работают в MathJax, но это хорошая отправная точка. Чтобы проверить поддержку команды, учтите, что MathJax.org поддерживает список текущих команд LATEX, также можно посмотреть страницу Dr. Carol JVF Burns с перечнем TEX‑команд, доступных в MathJax.
+    Detexify позволяет нарисовать символ на веб‑странице и затем показывает $\rm\TeX$-символы, которые на него похожи. Они не гарантированно работают в MathJax, но это хорошая отправная точка. Чтобы проверить поддержку команды, учтите, что MathJax.org поддерживает список текущих команд $\rm\LaTeX$, также можно посмотреть страницу Dr. Carol JVF Burns с перечнем $\rm\TeX$-команд, доступных в MathJax.
 
 12. **Пробелы**. MathJax обычно сам решает, как расставлять пробелы в формулах, по сложным правилам. Добавление обычных пробелов в формулу не меняет расстояния: `a␣b` и `a␣␣␣␣b` оба дают $a b$. Чтобы добавить больше пространства, используйте `\,` для тонкого пробела $a\,b$; `\;` для более широкого $a\;b$. `\quad` и `\qquad` — большие пробелы: $a \quad b$, $a \qquad b$.
 
@@ -28920,9 +29607,23 @@ URL: https://bnd.by/docs/react/whats-new-in-nextjs-16/
 
 Перевод Юрия Бондаренко. Оригинал: [https://www.trevorlasn.com/blog/whats-new-in-nextjs-16](https://www.trevorlasn.com/blog/whats-new-in-nextjs-16). Дата публикации: 2025-12-25.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Источник дополнен разделом о том, что изменилось после Next.js 16.0. К декабрю 2026 актуальная версия — 16.5.3. Кеш файловой системы Turbopack включён по умолчанию, адаптеры сборки стали стабильными, а Cache Components уже включаются в новых приложениях и станут значением по умолчанию в Next.js 17. Команда трейсинга теперь указывает на `.next-profiles/trace-turbopack.bin`. Устаревший `middleware.ts` по-прежнему работает на Edge, а proxy может вернуть тело ответа, например 401 JSON.
+
 Next.js 16 уже здесь, и это тот релиз, где команда наконец стабилизировала всё, что тестировала в течение прошлого года. Экспериментальные функции становятся стабильными, устаревшие API удаляются, а весь фреймворк становится быстрее.
 
 Если вы планируете обновление, вот что изменилось и почему это важно.
+
+## Обновление: что изменилось после 16.0
+
+К декабрю 2026 года актуальная версия Next.js — 16.5.3, и часть описанного ниже уже сдвинулась.
+
+Кеш файловой системы Turbopack теперь включён по умолчанию: для `next dev` начиная с 16.1 и для `next build` начиная с 16.3. Чтобы отказаться от него, установите `experimental.turbopackFileSystemCacheForDev` или `turbopackFileSystemCacheForBuild` в `false`.
+
+Адаптеры стали стабильными в 16.2, поэтому `experimental.adapterPath` теперь задаётся как верхнеуровневый `adapterPath`.
+
+Начиная с 16.4 новые приложения из `create-next-app` включают Cache Components. В Next.js 17 это станет значением по умолчанию.
 
 ## Параметры маршрутов теперь асинхронные
 
@@ -29007,18 +29708,18 @@ const nextConfig = {
 };
 ```
 
-Есть новая функция кеширования файловой системы, о которой стоит знать. Включите `experimental.turbopackFileSystemCacheForDev` или `experimental.turbopackFileSystemCacheForBuild`, и Turbopack сохранит артефакты компиляции в `.next` между запусками. Перезапустите dev-сервер или запустите ещё одну сборку — и она будет намного быстрее. В CI/CD, если вы кешируете директорию `.next`, сборки значительно ускорятся.
+Есть функция кеширования файловой системы, о которой стоит знать. Turbopack сохраняет артефакты компиляции в `.next` между запусками. Перезапустите dev-сервер или запустите ещё одну сборку — и она будет намного быстрее. В CI/CD, если вы кешируете директорию `.next`, сборки значительно ускорятся. Сейчас этот кеш включён по умолчанию. Чтобы отказаться от него, установите флаги в `false`:
 
 ```js
 const nextConfig = {
     experimental: {
-        turbopackFileSystemCacheForDev: true,
-        turbopackFileSystemCacheForBuild: true,
+        turbopackFileSystemCacheForDev: false,
+        turbopackFileSystemCacheForBuild: false,
     },
 };
 ```
 
-Трейсинг тоже улучшился. Запустите `npx next internal trace .next/dev/trace-turbopack` и получите детальные трейсы, показывающие, куда уходит время компиляции. Супер полезно при отладке медленных сборок.
+Трейсинг тоже улучшился. Запустите `npx next internal trace .next-profiles/trace-turbopack.bin` и получите детальные трейсы, показывающие, куда уходит время компиляции. Супер полезно при отладке медленных сборок.
 
 Если вам нужен Webpack для чего-то конкретного, есть opt-out. Добавьте `--webpack` к команде сборки: `"build": "next build --webpack"`. Dev всё ещё использует Turbopack, но у вас есть запасной вариант.
 
@@ -29156,7 +29857,7 @@ export function middleware(request: Request) {}
 export function proxy(request: Request) {}
 ```
 
-Более значительное изменение: proxy-функции теперь работают только на Node.js runtime. Поддержка Edge runtime убрана. Если вы полагались на Edge middleware для низколатентного перехвата запросов, это ломает вещи.
+Более значительное изменение: proxy-функции работают только на Node.js runtime, и это нельзя настроить. Устаревший `middleware.ts` по-прежнему работает на Edge, а proxy — нет. Если вы полагались на Edge middleware для низколатентного перехвата запросов, переход на proxy это ломает.
 
 Почему убрали Edge? Поддержка двух рантаймов для одной функции была сложной. Edge имеет ограничения, которых нет у Node.js. Разные API, проблемы совместимости пакетов. Стандартизация на Node.js упрощает всё и уменьшает странные edge-кейсы.
 
@@ -29166,31 +29867,31 @@ export function proxy(request: Request) {}
 
 Есть новая опция конфигурации, `skipProxyUrlNormalize`, которая контролирует нормализацию URL перед попаданием в proxy. Важно, если нужно сохранить специфичное форматирование URL или порядок query-параметров.
 
-Proxy-функции больше не могут возвращать тела ответов. Раньше можно было возвращать полные ответы из middleware, JSON или HTML. Не в Next.js 16. Proxy строго для модификации запросов, rewrite'ов и редиректов. Кастомные ответы принадлежат обработчикам маршрутов или API routes.
+Proxy по-прежнему может вернуть тело ответа. Можно вернуть `Response` или `NextResponse` напрямую, как middleware умел с Next.js 13.1, либо сделать rewrite на страницу или обработчик маршрута, который сформирует ответ.
 
-Пример: auth middleware, который возвращал 401 JSON, теперь редиректит на логин:
+Пример: проверка авторизации в proxy может ответить телом 401 JSON или перенаправить на страницу входа:
 
 ```js
-// Старый паттерн - больше не поддерживается
-export function middleware(request: Request) {
-  if (!isAuthValid(request)) {
+import { NextRequest, NextResponse } from 'next/server'
+
+export function proxy(request: NextRequest) {
+  if (isAuthValid(request)) {
+    return NextResponse.next()
+  }
+
+  // API-клиенты получают тело 401 JSON
+  if (request.nextUrl.pathname.startsWith('/api/')) {
     return NextResponse.json({ message: 'Auth required' }, { status: 401 })
   }
-  return NextResponse.next()
-}
 
-// Новый паттерн - редирект вместо этого
-export function proxy(request: Request) {
-  if (!isAuthValid(request)) {
-    const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('from', request.nextUrl.pathname)
-    return NextResponse.redirect(loginUrl)
-  }
-  return NextResponse.next()
+  // Браузер уходит на страницу входа
+  const loginUrl = new URL('/login', request.url)
+  loginUrl.searchParams.set('from', request.nextUrl.pathname)
+  return NextResponse.redirect(loginUrl)
 }
 ```
 
-Лучшее разделение ответственности. Перехват запросов остаётся в proxy. Генерация ответов остаётся в маршрутах.
+Оба варианта работают в proxy. Редирект подходит людям в браузере, а тело 401 JSON — API-клиентам.
 
 ## Поддержка AMP удалена
 
@@ -29327,7 +30028,7 @@ Codemod не идеален. Он работает на статическом �
 
 Изображения требуют внимания. Используете query-строки для локальных изображений? Добавьте конфигурацию `localPatterns`. Проверьте домены внешних изображений. Мигрируйте с `domains` на `remotePatterns`. Проверьте, что конфигурация кеширования изображений работает с новым дефолтным TTL в 4 часа.
 
-Миграция middleware — больше, чем переименование. Проверьте, что логика работает на Node.js runtime, если использовали Edge. Middleware, возвращавший тела ответов, нуждается в рефакторинге на редиректы/rewrite'ы. Тестируйте auth-потоки тщательно — тела ответов на редиректы меняют UX.
+Миграция middleware — больше, чем переименование. Проверьте, что логика работает на Node.js runtime, если использовали Edge.
 
 Переменные окружения критичны, если использовали `serverRuntimeConfig` или `publicRuntimeConfig`. Серверные значения в env-переменных без префикса `NEXT_PUBLIC_`. Клиентские значения с префиксом `NEXT_PUBLIC_` и доступные в клиентских компонентах.
 
@@ -29358,7 +30059,7 @@ export default function RootLayout({ children }) {
 
 CI/CD-пайплайны могут потребовать настройки. Кешируете `.next` между сборками? Структура директории изменилась. Новая директория `.next/dev` позволяет одновременные dev и build. Обновите конфигурацию кеша, чтобы включить её. Используете кеширование файловой системы Turbopack в CI? Кешируйте всю директорию `.next`.
 
-Build-адаптеры достигли alpha с экспериментальным API. Работаете над кастомными целями деплоя или нужно хукнуться в процесс сборки? `experimental.adapterPath` указывает на модуль кастомного адаптера. Продвинутая функция для хостинг-провайдеров и авторов фреймворков.
+Build-адаптеры стали стабильными в Next.js 16.2. Работаете над кастомными целями деплоя или нужно хукнуться в процесс сборки? `adapterPath` указывает на модуль кастомного адаптера. Продвинутая функция для хостинг-провайдеров и авторов фреймворков.
 
 Мониторинг ошибок может показать новые паттерны от асинхронных параметров. Убедитесь, что отслеживание ошибок захватывает полные асинхронные стек-трейсы. Некоторые error boundary могут потребовать корректировки, если они ловили ошибки от синхронного доступа к параметрам.
 
@@ -29682,6 +30383,10 @@ URL: https://bnd.by/docs/react/introducing-rsc-explorer/
 
 Перевод Юрия Бондаренко. Оригинал: [https://overreacted.io/introducing-rsc-explorer/](https://overreacted.io/introducing-rsc-explorer/). Дата публикации: 2025-12-22.
 
+!!! info "обновление от 26 декабря 2026"
+
+    В примере Router Refresh кнопка теперь называется Refresh и стоит над таймером. В списке дополнительных примеров появился Binary Data. В форме поле ввода растягивается на доступную ширину.
+
 За последние несколько недель, с момента раскрытия [критической уязвимости безопасности в React Server Components (RSC)](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components), наблюдается большой интерес к протоколу RSC.
 
 Поскольку протокол RSC является _деталью реализации_ React, он явно не документирован за пределами исходного кода. Преимущество такого подхода в том, что у React есть большая свобода для улучшения формата и добавления новых функций и оптимизаций.
@@ -29764,7 +30469,7 @@ URL: https://bnd.by/docs/react/introducing-rsc-explorer/
 
 Нажмите большую жёлтую кнопку «step» три раза:
 
-<iframe style="width:100%;height:900px;border:1px solid #eee;border-radius:8px" src="https://rscexplorer.dev/embed.html?c=eyJzZXJ2ZXIiOiJpbXBvcnQgeyBGb3JtIH0gZnJvbSAnLi9jbGllbnQnXG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIEFwcCgpIHtcbiAgcmV0dXJuIChcbiAgICA8ZGl2PlxuICAgICAgPGgxPkZvcm0gQWN0aW9uPC9oMT5cbiAgICAgIDxGb3JtIGdyZWV0QWN0aW9uPXtncmVldH0gLz5cbiAgICA8L2Rpdj5cbiAgKVxufVxuXG5hc3luYyBmdW5jdGlvbiBncmVldChwcmV2U3RhdGUsIGZvcm1EYXRhKSB7XG4gICd1c2Ugc2VydmVyJ1xuICBhd2FpdCBuZXcgUHJvbWlzZShyID0%2BIHNldFRpbWVvdXQociwgNTAwKSlcbiAgY29uc3QgbmFtZSA9IGZvcm1EYXRhLmdldCgnbmFtZScpXG4gIGlmICghbmFtZSkgcmV0dXJuIHsgbWVzc2FnZTogbnVsbCwgZXJyb3I6ICdQbGVhc2UgZW50ZXIgYSBuYW1lJyB9XG4gIHJldHVybiB7IG1lc3NhZ2U6IGBIZWxsbywgJHtuYW1lfSFgLCBlcnJvcjogbnVsbCB9XG59IiwiY2xpZW50IjoiJ3VzZSBjbGllbnQnXG5cbmltcG9ydCB7IHVzZUFjdGlvblN0YXRlIH0gZnJvbSAncmVhY3QnXG5cbmV4cG9ydCBmdW5jdGlvbiBGb3JtKHsgZ3JlZXRBY3Rpb24gfSkge1xuICBjb25zdCBbc3RhdGUsIGZvcm1BY3Rpb24sIGlzUGVuZGluZ10gPSB1c2VBY3Rpb25TdGF0ZShncmVldEFjdGlvbiwge1xuICAgIG1lc3NhZ2U6IG51bGwsXG4gICAgZXJyb3I6IG51bGxcbiAgfSlcblxuICByZXR1cm4gKFxuICAgIDxmb3JtIGFjdGlvbj17Zm9ybUFjdGlvbn0%2BXG4gICAgICA8ZGl2IHN0eWxlPXt7IGRpc3BsYXk6ICdmbGV4JywgZ2FwOiA4IH19PlxuICAgICAgICA8aW5wdXRcbiAgICAgICAgICBuYW1lPVwibmFtZVwiXG4gICAgICAgICAgcGxhY2Vob2xkZXI9XCJFbnRlciB5b3VyIG5hbWVcIlxuICAgICAgICAgIHN0eWxlPXt7IHBhZGRpbmc6ICc4cHggMTJweCcsIGJvcmRlclJhZGl1czogNCwgYm9yZGVyOiAnMXB4IHNvbGlkICNjY2MnIH19XG4gICAgICAgIC8%2BXG4gICAgICAgIDxidXR0b24gZGlzYWJsZWQ9e2lzUGVuZGluZ30%2BXG4gICAgICAgICAge2lzUGVuZGluZyA%2FICdTZW5kaW5nLi4uJyA6ICdHcmVldCd9XG4gICAgICAgIDwvYnV0dG9uPlxuICAgICAgPC9kaXY%2BXG4gICAgICB7c3RhdGUuZXJyb3IgJiYgPHAgc3R5bGU9e3sgY29sb3I6ICdyZWQnLCBtYXJnaW5Ub3A6IDggfX0%2Be3N0YXRlLmVycm9yfTwvcD59XG4gICAgICB7c3RhdGUubWVzc2FnZSAmJiA8cCBzdHlsZT17eyBjb2xvcjogJ2dyZWVuJywgbWFyZ2luVG9wOiA4IH19PntzdGF0ZS5tZXNzYWdlfTwvcD59XG4gICAgPC9mb3JtPlxuICApXG59In0%3D"></iframe>
+<iframe style="width:100%;height:900px;border:1px solid #eee;border-radius:8px" src="https://rscexplorer.dev/embed.html?c=eyJzZXJ2ZXIiOiJpbXBvcnQgeyBGb3JtIH0gZnJvbSAnLi9jbGllbnQnXG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIEFwcCgpIHtcbiAgcmV0dXJuIChcbiAgICA8ZGl2PlxuICAgICAgPGgxPkZvcm0gQWN0aW9uPC9oMT5cbiAgICAgIDxGb3JtIGdyZWV0QWN0aW9uPXtncmVldH0gLz5cbiAgICA8L2Rpdj5cbiAgKVxufVxuXG5hc3luYyBmdW5jdGlvbiBncmVldChwcmV2U3RhdGUsIGZvcm1EYXRhKSB7XG4gICd1c2Ugc2VydmVyJ1xuICBhd2FpdCBuZXcgUHJvbWlzZShyID0%2BIHNldFRpbWVvdXQociwgNTAwKSlcbiAgY29uc3QgbmFtZSA9IGZvcm1EYXRhLmdldCgnbmFtZScpXG4gIGlmICghbmFtZSkgcmV0dXJuIHsgbWVzc2FnZTogbnVsbCwgZXJyb3I6ICdQbGVhc2UgZW50ZXIgYSBuYW1lJyB9XG4gIHJldHVybiB7IG1lc3NhZ2U6IGBIZWxsbywgJHtuYW1lfSFgLCBlcnJvcjogbnVsbCB9XG59IiwiY2xpZW50IjoiJ3VzZSBjbGllbnQnXG5cbmltcG9ydCB7IHVzZUFjdGlvblN0YXRlIH0gZnJvbSAncmVhY3QnXG5cbmV4cG9ydCBmdW5jdGlvbiBGb3JtKHsgZ3JlZXRBY3Rpb24gfSkge1xuICBjb25zdCBbc3RhdGUsIGZvcm1BY3Rpb24sIGlzUGVuZGluZ10gPSB1c2VBY3Rpb25TdGF0ZShncmVldEFjdGlvbiwge1xuICAgIG1lc3NhZ2U6IG51bGwsXG4gICAgZXJyb3I6IG51bGxcbiAgfSlcblxuICByZXR1cm4gKFxuICAgIDxmb3JtIGFjdGlvbj17Zm9ybUFjdGlvbn0%2BXG4gICAgICA8ZGl2IHN0eWxlPXt7IGRpc3BsYXk6ICdmbGV4JywgZ2FwOiA4IH19PlxuICAgICAgICA8aW5wdXRcbiAgICAgICAgICBuYW1lPVwibmFtZVwiXG4gICAgICAgICAgcGxhY2Vob2xkZXI9XCJFbnRlciB5b3VyIG5hbWVcIlxuICAgICAgICAgIHN0eWxlPXt7IGZsZXg6IDEsIG1pbldpZHRoOiAwLCBwYWRkaW5nOiAnOHB4IDEycHgnLCBib3JkZXJSYWRpdXM6IDQsIGJvcmRlcjogJzFweCBzb2xpZCAjY2NjJyB9fVxuICAgICAgICAvPlxuICAgICAgICA8YnV0dG9uIGRpc2FibGVkPXtpc1BlbmRpbmd9PlxuICAgICAgICAgIHtpc1BlbmRpbmcgPyAnU2VuZGluZy4uLicgOiAnR3JlZXQnfVxuICAgICAgICA8L2J1dHRvbj5cbiAgICAgIDwvZGl2PlxuICAgICAge3N0YXRlLmVycm9yICYmIDxwIHN0eWxlPXt7IGNvbG9yOiAncmVkJywgbWFyZ2luVG9wOiA4IH19PntzdGF0ZS5lcnJvcn08L3A%2BfVxuICAgICAge3N0YXRlLm1lc3NhZ2UgJiYgPHAgc3R5bGU9e3sgY29sb3I6ICdncmVlbicsIG1hcmdpblRvcDogOCB9fT57c3RhdGUubWVzc2FnZX08L3A%2BfVxuICAgIDwvZm9ybT5cbiAgKVxufSJ9"></iframe>
 
 Теперь введите своё имя в панели Preview и нажмите «Greet». Отладчик RSC Explorer «приостановится» снова, показывая, что мы обратились к Server Action `greet` с запросом. Нажмите жёлтую кнопку «step», чтобы увидеть ответ, возвращённый клиенту.
 
@@ -29776,15 +30481,15 @@ RSC Explorer показывает **RSC без фреймворка**. Здес�
 
 Нажимайте кнопку «step» повторно, чтобы получить весь начальный UI на экране:
 
-<iframe style="width:100%;height:800px;border:1px solid #eee;border-radius:8px" src="https://rscexplorer.dev/embed.html?c=eyJzZXJ2ZXIiOiJpbXBvcnQgeyBTdXNwZW5zZSB9IGZyb20gJ3JlYWN0J1xuaW1wb3J0IHsgVGltZXIsIFJvdXRlciB9IGZyb20gJy4vY2xpZW50J1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBBcHAoKSB7XG4gIHJldHVybiAoXG4gICAgPGRpdj5cbiAgICAgIDxoMT5Sb3V0ZXIgUmVmcmVzaDwvaDE%2BXG4gICAgICA8cCBzdHlsZT17eyBtYXJnaW5Cb3R0b206IDEyLCBjb2xvcjogJyM2NjYnIH19PlxuICAgICAgICBDbGllbnQgc3RhdGUgcGVyc2lzdHMgYWNyb3NzIHNlcnZlciBuYXZpZ2F0aW9uc1xuICAgICAgPC9wPlxuICAgICAgPFN1c3BlbnNlIGZhbGxiYWNrPXs8cD5Mb2FkaW5nLi4uPC9wPn0%2BXG4gICAgICAgIDxSb3V0ZXIgaW5pdGlhbD17cmVuZGVyUGFnZSgpfSByZWZyZXNoQWN0aW9uPXtyZW5kZXJQYWdlfSAvPlxuICAgICAgPC9TdXNwZW5zZT5cbiAgICA8L2Rpdj5cbiAgKVxufVxuXG5hc3luYyBmdW5jdGlvbiByZW5kZXJQYWdlKCkge1xuICAndXNlIHNlcnZlcidcbiAgcmV0dXJuIDxDb2xvclRpbWVyIC8%2BXG59XG5cbmFzeW5jIGZ1bmN0aW9uIENvbG9yVGltZXIoKSB7XG4gIGF3YWl0IG5ldyBQcm9taXNlKHIgPT4gc2V0VGltZW91dChyLCAzMDApKVxuICBjb25zdCBodWUgPSBNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkgKiAzNjApXG4gIHJldHVybiA8VGltZXIgY29sb3I9e2Boc2woJHtodWV9LCA3MCUsIDg1JSlgfSAvPlxufSIsImNsaWVudCI6Iid1c2UgY2xpZW50J1xuXG5pbXBvcnQgeyB1c2VTdGF0ZSwgdXNlRWZmZWN0LCB1c2VUcmFuc2l0aW9uLCB1c2UgfSBmcm9tICdyZWFjdCdcblxuZXhwb3J0IGZ1bmN0aW9uIFRpbWVyKHsgY29sb3IgfSkge1xuICBjb25zdCBbc2Vjb25kcywgc2V0U2Vjb25kc10gPSB1c2VTdGF0ZSgwKVxuXG4gIHVzZUVmZmVjdCgoKSA9PiB7XG4gICAgY29uc3QgaWQgPSBzZXRJbnRlcnZhbCgoKSA9PiBzZXRTZWNvbmRzKHMgPT4gcyArIDEpLCAxMDAwKVxuICAgIHJldHVybiAoKSA9PiBjbGVhckludGVydmFsKGlkKVxuICB9LCBbXSlcblxuICByZXR1cm4gKFxuICAgIDxkaXYgc3R5bGU9e3tcbiAgICAgIGJhY2tncm91bmQ6IGNvbG9yLFxuICAgICAgcGFkZGluZzogMjQsXG4gICAgICBib3JkZXJSYWRpdXM6IDgsXG4gICAgICB0ZXh0QWxpZ246ICdjZW50ZXInXG4gICAgfX0%2BXG4gICAgICA8cCBzdHlsZT17eyBmb250RmFtaWx5OiAnbW9ub3NwYWNlJywgZm9udFNpemU6IDMyLCBtYXJnaW46IDAgfX0%2BVGltZXI6IHtzZWNvbmRzfXM8L3A%2BXG4gICAgPC9kaXY%2BXG4gIClcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIFJvdXRlcih7IGluaXRpYWwsIHJlZnJlc2hBY3Rpb24gfSkge1xuICBjb25zdCBbY29udGVudFByb21pc2UsIHNldENvbnRlbnRQcm9taXNlXSA9IHVzZVN0YXRlKGluaXRpYWwpXG4gIGNvbnN0IFtpc1BlbmRpbmcsIHN0YXJ0VHJhbnNpdGlvbl0gPSB1c2VUcmFuc2l0aW9uKClcbiAgY29uc3QgY29udGVudCA9IHVzZShjb250ZW50UHJvbWlzZSlcblxuICBjb25zdCByZWZyZXNoID0gKCkgPT4ge1xuICAgIHN0YXJ0VHJhbnNpdGlvbigoKSA9PiB7XG4gICAgICBzZXRDb250ZW50UHJvbWlzZShyZWZyZXNoQWN0aW9uKCkpXG4gICAgfSlcbiAgfVxuXG4gIHJldHVybiAoXG4gICAgPGRpdiBzdHlsZT17eyBvcGFjaXR5OiBpc1BlbmRpbmcgPyAwLjcgOiAxIH19PlxuICAgICAge2NvbnRlbnR9XG4gICAgICA8YnV0dG9uIG9uQ2xpY2s9e3JlZnJlc2h9IGRpc2FibGVkPXtpc1BlbmRpbmd9IHN0eWxlPXt7IG1hcmdpblRvcDogMTIgfX0%2BXG4gICAgICAgIHtpc1BlbmRpbmcgPyAnUmVmZXRjaGluZy4uLicgOiAnUmVmZXRjaCd9XG4gICAgICA8L2J1dHRvbj5cbiAgICA8L2Rpdj5cbiAgKVxufSJ9"></iframe>
+<iframe style="width:100%;height:800px;border:1px solid #eee;border-radius:8px" src="https://rscexplorer.dev/embed.html?c=eyJzZXJ2ZXIiOiJpbXBvcnQgeyBTdXNwZW5zZSB9IGZyb20gJ3JlYWN0J1xuaW1wb3J0IHsgVGltZXIsIFJvdXRlciB9IGZyb20gJy4vY2xpZW50J1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBBcHAoKSB7XG4gIHJldHVybiAoXG4gICAgPGRpdj5cbiAgICAgIDxoMT5Sb3V0ZXIgUmVmcmVzaDwvaDE%2BXG4gICAgICA8cCBzdHlsZT17eyBtYXJnaW5Cb3R0b206IDEyLCBjb2xvcjogJyM2NjYnIH19PlxuICAgICAgICBDbGllbnQgc3RhdGUgcGVyc2lzdHMgYWNyb3NzIHNlcnZlciBuYXZpZ2F0aW9uc1xuICAgICAgPC9wPlxuICAgICAgPFN1c3BlbnNlIGZhbGxiYWNrPXs8cD5Mb2FkaW5nLi4uPC9wPn0%2BXG4gICAgICAgIDxSb3V0ZXIgaW5pdGlhbD17cmVuZGVyUGFnZSgpfSByZWZyZXNoQWN0aW9uPXtyZW5kZXJQYWdlfSAvPlxuICAgICAgPC9TdXNwZW5zZT5cbiAgICA8L2Rpdj5cbiAgKVxufVxuXG5hc3luYyBmdW5jdGlvbiByZW5kZXJQYWdlKCkge1xuICAndXNlIHNlcnZlcidcbiAgcmV0dXJuIDxDb2xvclRpbWVyIC8%2BXG59XG5cbmFzeW5jIGZ1bmN0aW9uIENvbG9yVGltZXIoKSB7XG4gIGF3YWl0IG5ldyBQcm9taXNlKHIgPT4gc2V0VGltZW91dChyLCAzMDApKVxuICBjb25zdCBodWUgPSBNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkgKiAzNjApXG4gIHJldHVybiA8VGltZXIgY29sb3I9e2Boc2woJHtodWV9LCA3MCUsIDg1JSlgfSAvPlxufSIsImNsaWVudCI6Iid1c2UgY2xpZW50J1xuXG5pbXBvcnQgeyB1c2VTdGF0ZSwgdXNlRWZmZWN0LCB1c2VUcmFuc2l0aW9uLCB1c2UgfSBmcm9tICdyZWFjdCdcblxuZXhwb3J0IGZ1bmN0aW9uIFRpbWVyKHsgY29sb3IgfSkge1xuICBjb25zdCBbc2Vjb25kcywgc2V0U2Vjb25kc10gPSB1c2VTdGF0ZSgwKVxuXG4gIHVzZUVmZmVjdCgoKSA9PiB7XG4gICAgY29uc3QgaWQgPSBzZXRJbnRlcnZhbCgoKSA9PiBzZXRTZWNvbmRzKHMgPT4gcyArIDEpLCAxMDAwKVxuICAgIHJldHVybiAoKSA9PiBjbGVhckludGVydmFsKGlkKVxuICB9LCBbXSlcblxuICByZXR1cm4gKFxuICAgIDxkaXYgc3R5bGU9e3tcbiAgICAgIGJhY2tncm91bmQ6IGNvbG9yLFxuICAgICAgcGFkZGluZzogMjQsXG4gICAgICBib3JkZXJSYWRpdXM6IDgsXG4gICAgICB0ZXh0QWxpZ246ICdjZW50ZXInXG4gICAgfX0%2BXG4gICAgICA8cCBzdHlsZT17eyBmb250RmFtaWx5OiAnbW9ub3NwYWNlJywgZm9udFNpemU6IDMyLCBtYXJnaW46IDAgfX0%2BVGltZXI6IHtzZWNvbmRzfXM8L3A%2BXG4gICAgPC9kaXY%2BXG4gIClcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIFJvdXRlcih7IGluaXRpYWwsIHJlZnJlc2hBY3Rpb24gfSkge1xuICBjb25zdCBbY29udGVudFByb21pc2UsIHNldENvbnRlbnRQcm9taXNlXSA9IHVzZVN0YXRlKGluaXRpYWwpXG4gIGNvbnN0IFtpc1BlbmRpbmcsIHN0YXJ0VHJhbnNpdGlvbl0gPSB1c2VUcmFuc2l0aW9uKClcbiAgY29uc3QgY29udGVudCA9IHVzZShjb250ZW50UHJvbWlzZSlcblxuICBjb25zdCByZWZyZXNoID0gKCkgPT4ge1xuICAgIHN0YXJ0VHJhbnNpdGlvbigoKSA9PiB7XG4gICAgICBzZXRDb250ZW50UHJvbWlzZShyZWZyZXNoQWN0aW9uKCkpXG4gICAgfSlcbiAgfVxuXG4gIHJldHVybiAoXG4gICAgPGRpdiBzdHlsZT17eyBvcGFjaXR5OiBpc1BlbmRpbmcgPyAwLjcgOiAxIH19PlxuICAgICAgPGJ1dHRvbiBvbkNsaWNrPXtyZWZyZXNofSBkaXNhYmxlZD17aXNQZW5kaW5nfSBzdHlsZT17eyBtYXJnaW5Cb3R0b206IDEyIH19PlxuICAgICAgICB7aXNQZW5kaW5nID8gJ1JlZnJlc2hpbmcuLi4nIDogJ1JlZnJlc2gnfVxuICAgICAgPC9idXR0b24%2BXG4gICAgICB7Y29udGVudH1cbiAgICA8L2Rpdj5cbiAgKVxufSJ9"></iframe>
 
 Посмотрите на тикающий таймер. Обратите внимание, как серверный компонент `ColorTimer` передал случайный цвет клиентскому компоненту `Timer`. Опять же, сервер _вернул_ `<Timer color="hsl(96, 70%, 85%)" />` (или что-то подобное).
 
-**Теперь нажмите кнопку Refetch прямо под таймером.**
+**Теперь нажмите кнопку Refresh прямо над таймером.**
 
 Не вникая в код, «пошагово» пройдите через ответ сервера и посмотрите, что происходит. Вы должны увидеть постоянно тикающий `Timer`, _получающий новые пропсы с сервера_. **Его фоновый цвет изменится, но его состояние сохранится!**
 
-В некотором смысле это похоже на повторную загрузку HTML с использованием чего-то вроде [htmx](https://htmx.org/), за исключением того, что это обычное React-обновление «виртуального DOM», поэтому оно не уничтожает состояние. Он просто получает новые пропсы… с сервера. Нажмите «Refetch» несколько раз и пошагово пройдите через это.
+В некотором смысле это похоже на повторную загрузку HTML с использованием чего-то вроде [htmx](https://htmx.org/), за исключением того, что это обычное React-обновление «виртуального DOM», поэтому оно не уничтожает состояние. Он просто получает новые пропсы… с сервера. Нажмите «Refresh» несколько раз и пошагово пройдите через это.
 
 Если вы хотите посмотреть, как это работает под капотом, прокрутите вниз обе части — Server и Client. Вкратце, клиентский `Router` хранит Promise на серверный JSX, который возвращается `renderPage()`. Изначально `renderPage()` вызывается на сервере (для первого рендеринга), а позже вызывается с клиента (для обновлений).
 
@@ -29798,6 +30503,7 @@ RSC Explorer показывает **RSC без фреймворка**. Здес�
 - [Обработка ошибок](https://rscexplorer.dev/?s=errors)
 - [Client Reference](https://rscexplorer.dev/?s=clientref)
 - [Bound Actions](https://rscexplorer.dev/?s=bound)
+- [Binary Data](https://rscexplorer.dev/?s=binary)
 - [Kitchen Sink](https://rscexplorer.dev/?s=kitchensink)
 
 И, конечно, печально известный:
@@ -29833,12 +30539,16 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
 Перевод Юрия Бондаренко. Оригинал: [https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using). Дата публикации: 2025-12-16.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Руководство MDN дополнили переходами, ограниченными элементом, и методом `ViewTransition.waitUntil()`. Уточнены область снимков, корень дерева псевдоэлементов и способ получить активный переход через `Element.startViewTransition()`.
+
 ## Процесс перехода представления
 
 Рассмотрим процесс работы перехода представления:
 
 1.  Переход представления запускается. Способ запуска зависит от типа перехода:
-    - В случае переходов внутри документа (SPA) переход запускается путём передачи функции, которая вызывает обновление DOM, в качестве колбэка методу [`document.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition).
+    - В случае переходов внутри документа (SPA) переход запускается путём передачи функции, которая вызывает обновление DOM, в качестве колбэка методу [`document.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) или методу [`element.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/startViewTransition) для [переходов, ограниченных элементом](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using_element-scoped).
 
     - В случае межстраничных переходов (MPA) переход запускается инициацией навигации к новому документу. И текущий, и целевой документы навигации должны находиться на одном источнике (origin) и включить поддержку перехода через at-правило [`@view-transition`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@view-transition) в их CSS с дескриптором `navigation` со значением `auto`.
 
@@ -29846,7 +30556,7 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
         Активный переход представления имеет связанный экземпляр [ViewTransition](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition) (например, возвращаемый методом `startViewTransition()` в случае переходов внутри документа (SPA)). Объект `ViewTransition` включает несколько промисов, позволяющих выполнять код в ответ на достижение различных этапов процесса перехода. См. раздел [Управление переходами с помощью JavaScript](#controlling_view_transitions_with_javascript) для получения дополнительной информации.
 
-2.  На текущем (старом) представлении API захватывает статические **снимки** элементов, у которых объявлено свойство [`view-transition-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/view-transition-name).
+2.  На текущем (старом) представлении API захватывает статические **снимки** элементов внутри области перехода, у которых объявлено свойство [`view-transition-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/view-transition-name), отличное от `none`. По умолчанию область — весь документ для переходов, ограниченных документом, и элемент, на котором вызван `startViewTransition()`, вместе со всеми его потомками для переходов, ограниченных элементом.
 
 3.  Происходит изменение представления:
     - В случае переходов внутри документа (SPA) вызывается колбэк, переданный в `startViewTransition()`, что приводит к изменению DOM.
@@ -29861,7 +30571,7 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
 5.  Снимки старой страницы анимируются «наружу», а снимки нового представления анимируются «внутрь». По умолчанию снимки старого представления анимируются от [`opacity`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/opacity) 1 до 0, а снимки нового представления — от `opacity` 0 до 1, что создаёт эффект перекрёстного затухания.
 
-6.  Когда анимации перехода достигают конечных состояний, промис [`ViewTransition.finished`](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/finished) выполняется, позволяя вам реагировать.
+6.  Когда анимации перехода достигают конечных состояний, снимки уничтожаются, и промис [`ViewTransition.finished`](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/finished) выполняется, позволяя вам реагировать. При необходимости переход можно задержать до выполнения заданного промиса с помощью метода [`ViewTransition.waitUntil()`](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/waitUntil).
 
 !!!note "Видимость страницы"
 
@@ -29869,7 +30579,7 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
 ### О снимках
 
-Стоит отметить, что когда мы говорим о переходах представлений, мы обычно используем термин _снимок_ для обозначения части страницы, у которой объявлено свойство `view-transition-name`. Эти секции будут анимироваться отдельно от других частей страницы с другими значениями `view-transition-name`. Хотя процесс анимации снимка через переход представления фактически включает два отдельных снимка — один старого и один нового состояния UI — мы используем слово «снимок» для обозначения всей области страницы для простоты.
+Стоит отметить, что когда мы говорим о переходах представлений, мы обычно используем термин _снимок_ для обозначения части области перехода, у которой объявлено свойство `view-transition-name`. Эти секции будут анимироваться отдельно от других частей области с другими значениями `view-transition-name`. Хотя процесс анимации снимка через переход представления фактически включает два отдельных снимка — один старого и один нового состояния UI — мы используем слово «снимок» для обозначения обоих для простоты.
 
 Снимок старого состояния UI — это статическое изображение, поэтому пользователь не может взаимодействовать с ним во время анимации «наружу».
 
@@ -29880,14 +30590,18 @@ URL: https://bnd.by/docs/css/using-transition-api/
 Для создания исходящей и входящей анимаций переходов API создаёт дерево псевдоэлементов следующей структуры:
 
 ```plain
-::view-transition
-└─ ::view-transition-group(root)
-  └─ ::view-transition-image-pair(root)
-      ├─ ::view-transition-old(root)
-      └─ ::view-transition-new(root)
+root
+  ├─ ::view-transition
+  │  └─ ::view-transition-group(root)
+  │     └─ ::view-transition-image-pair(root)
+  │        ├─ ::view-transition-old(root)
+  │        └─ ::view-transition-new(root)
+  ├─ head
+  └─ body
+     └─ …
 ```
 
-В случае переходов внутри документа (SPA) дерево псевдоэлементов становится доступным в документе. В случае межстраничных переходов (MPA) дерево псевдоэлементов становится доступным только в целевом документе.
+В случае переходов внутри документа (SPA) дерево псевдоэлементов становится доступным в документе. Для переходов, ограниченных документом, корневой элемент — `<html>`. Для переходов, ограниченных элементом, корневой элемент — тот, на котором был вызван `startViewTransition()`. В случае межстраничных переходов (MPA) дерево псевдоэлементов становится доступным только в целевом документе.
 
 Наиболее интересные части структуры дерева:
 
@@ -30047,15 +30761,19 @@ figcaption {
 С применением этого CSS сгенерированное дерево псевдоэлементов теперь будет выглядеть так:
 
 ```plain
-::view-transition
-├─ ::view-transition-group(root)
-│ └─ ::view-transition-image-pair(root)
-│     ├─ ::view-transition-old(root)
-│     └─ ::view-transition-new(root)
-└─ ::view-transition-group(figure-caption)
-  └─ ::view-transition-image-pair(figure-caption)
-      ├─ ::view-transition-old(figure-caption)
-      └─ ::view-transition-new(figure-caption)
+html
+  ├─ ::view-transition
+  |  ├─ ::view-transition-group(root)
+  │  │  └─ ::view-transition-image-pair(root)
+  │  │     ├─ ::view-transition-old(root)
+  │  │     └─ ::view-transition-new(root)
+  |  └─ ::view-transition-group(figure-caption)
+  │     └─ ::view-transition-image-pair(figure-caption)
+  │        ├─ ::view-transition-old(figure-caption)
+  │        └─ ::view-transition-new(figure-caption)
+  ├─ head
+  └─ body
+     └─ …
 ```
 
 Существование второго набора псевдоэлементов позволяет применять отдельные стили перехода представления только к `<figcaption>`. Разные захваты старого и нового представлений обрабатываются независимо друг от друга.
@@ -30144,9 +30862,9 @@ figcaption {
 
 Доступ к `ViewTransition` можно получить следующими способами:
 
-1.  Через свойство {{domxref("Document.activeViewTransition")}}. Это обеспечивает согласованный способ доступа к активному переходу представления в любом контексте, без необходимости сохранять его для лёгкого доступа позже.
+1.  Через свойство [`Document.activeViewTransition`](https://developer.mozilla.org/en-US/docs/Web/API/Document/activeViewTransition) или [`Element.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/startViewTransition). Это обеспечивает согласованный способ доступа к активному переходу представления в любом контексте, без необходимости сохранять его для лёгкого доступа позже.
 
-2.  В случае переходов внутри документа (SPA) метод {{domxref("Document.startViewTransition()", "document.startViewTransition()")}} возвращает `ViewTransition`, связанный с переходом.
+2.  В случае переходов внутри документа (SPA) метод [`document.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) возвращает `ViewTransition`, связанный с переходом.
 
 3.  В случае межстраничных (MPA) переходов:
     - Событие [`pageswap`](https://developer.mozilla.org/en-US/docs/Web/API/Window/pageswap_event) срабатывает, когда документ вот-вот будет выгружен из-за навигации. Его объект события ([`PageSwapEvent`](https://developer.mozilla.org/en-US/docs/Web/API/PageSwapEvent)) предоставляет доступ к `ViewTransition` через свойство [`PageSwapEvent.viewTransition`](https://developer.mozilla.org/en-US/docs/Web/API/PageSwapEvent/viewTransition), а также к [`NavigationActivation`](https://developer.mozilla.org/en-US/docs/Web/API/NavigationActivation) через [`PageSwapEvent.activation`](https://developer.mozilla.org/en-US/docs/Web/API/PageSwapEvent/activation), содержащему тип навигации и записи истории текущего и целевого документов.
@@ -30865,9 +31583,17 @@ URL: https://bnd.by/docs/ai/building-effective-agents/
 
 Перевод Юрия Бондаренко. Источники: [https://www.anthropic.com/engineering/building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents), [https://developers.cloudflare.com/agents/patterns/](https://developers.cloudflare.com/agents/patterns/). Дата публикации: 2025-10-18.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Anthropic добавила примечание: ландшафт инструментов изменился с декабря 2024 года, и текущий подход описан в материалах про Claude Managed Agents. В списке фреймворков теперь Claude Agent SDK и Strands Agents SDK, ссылка на cookbook обновлена. В примерах кода Cloudflare модели заменены на `gpt-6.2-sol` и `gpt-6-luna`, ссылка на AI SDK ведёт на ai-sdk.dev.
+
 !!!example "Примеры кода"
 
-    В примерах кода используется [AI SDK](https://sdk.vercel.ai/docs/foundations/agents), работающий в  [Durable Objects](https://developers.cloudflare.com/durable-objects).
+    В примерах кода используется [AI SDK](https://ai-sdk.dev/docs/foundations/agents), работающий в  [Durable Objects](https://developers.cloudflare.com/durable-objects).
+
+!!! note "Примечание"
+
+    Многое из ландшафта инструментов, описанного в этом посте, изменилось с декабря 2024 года. Текущий подход Anthropic описан в материале [о том, как они построили Claude Managed Agents](https://www.anthropic.com/engineering/managed-agents) и в [документации Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview).
 
 За последний год мы работали с десятками команд, создающих агентов на основе больших языковых моделей (LLM) в различных отраслях. Последовательно, наиболее успешные реализации не использовали сложные фреймворки или специализированные библиотеки. Вместо этого они строились с использованием простых, компонуемых паттернов.
 
@@ -30892,8 +31618,8 @@ URL: https://bnd.by/docs/ai/building-effective-agents/
 
 Существует множество фреймворков, которые упрощают реализацию агентных систем, включая:
 
-- [LangGraph](https://langchain-ai.github.io/langgraph/) от LangChain;
-- [AI Agent framework](https://aws.amazon.com/bedrock/agents/) от Amazon Bedrock;
+- [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview);
+- [Strands Agents SDK](https://strandsagents.com/latest/) от AWS;
 - [Rivet](https://rivet.ironcladapp.com/) — конструктор рабочих процессов LLM с графическим интерфейсом перетаскивания; и
 - [Vellum](https://www.vellum.ai/) — еще один графический инструмент для создания и тестирования сложных рабочих процессов.
 
@@ -30901,7 +31627,7 @@ URL: https://bnd.by/docs/ai/building-effective-agents/
 
 Мы предлагаем разработчикам начинать с прямого использования API LLM: многие паттерны можно реализовать всего в несколько строк кода. Если вы все же используете фреймворк, убедитесь, что понимаете базовый код. Неправильные предположения о том, что происходит под капотом, являются распространенным источником ошибок клиентов.
 
-Смотрите нашу [кулинарную книгу](https://github.com/anthropics/anthropic-cookbook/tree/main/patterns/agents) для примеров реализаций.
+Смотрите нашу [кулинарную книгу](https://platform.claude.com/cookbook/patterns-agents-basic-workflows) для примеров реализаций.
 
 ## Строительные блоки, рабочие процессы и агенты
 
@@ -30936,7 +31662,7 @@ import { generateText, generateObject } from 'ai';
 import { z } from 'zod';
 
 export default async function generateMarketingCopy(input: string) {
-    const model = openai('gpt-4o');
+    const model = openai('gpt-6.2-sol');
 
     // First step: Generate marketing copy
     const { text: copy } = await generateText({
@@ -31001,7 +31727,7 @@ import { generateObject, generateText } from 'ai';
 import { z } from 'zod';
 
 async function handleCustomerQuery(query: string) {
-    const model = openai('gpt-4o');
+    const model = openai('gpt-6.2-sol');
 
     // First step: Classify the query type
     const { object: classification } = await generateObject({
@@ -31025,8 +31751,8 @@ async function handleCustomerQuery(query: string) {
     const { text: response } = await generateText({
         model:
             classification.complexity === 'simple'
-                ? openai('gpt-4o-mini')
-                : openai('o1-mini'),
+                ? openai('gpt-6-luna')
+                : openai('gpt-6.2-sol'),
         system: {
             general:
                 'You are an expert customer service agent handling general inquiries.',
@@ -31068,7 +31794,7 @@ import { z } from 'zod';
 
 // Example: Parallel code review with multiple specialized reviewers
 async function parallelCodeReview(code: string) {
-    const model = openai('gpt-4o');
+    const model = openai('gpt-6.2-sol');
 
     // Run parallel reviews
     const [securityReview, performanceReview, maintainabilityReview] =
@@ -31182,7 +31908,7 @@ async function implementFeature(featureRequest: string) {
             }[file.changeType];
 
             const { object: change } = await generateObject({
-                model: openai('gpt-4o'),
+                model: openai('gpt-6.2-sol'),
                 schema: z.object({
                     explanation: z.string(),
                     code: z.string(),
@@ -31234,7 +31960,7 @@ async function translateWithFeedback(text: string, targetLanguage: string) {
 
     // Initial translation
     const { text: translation } = await generateText({
-        model: openai('gpt-4o-mini'), // use small model for first attempt
+        model: openai('gpt-6-luna'), // use small model for first attempt
         system: 'You are an expert literary translator.',
         prompt: `Translate this text to ${targetLanguage}, preserving tone and cultural nuances:
     ${text}`,
@@ -31246,7 +31972,7 @@ async function translateWithFeedback(text: string, targetLanguage: string) {
     while (iterations < MAX_ITERATIONS) {
         // Evaluate current translation
         const { object: evaluation } = await generateObject({
-            model: openai('gpt-4o'), // use a larger model to evaluate
+            model: openai('gpt-6.2-sol'), // use a larger model to evaluate
             schema: z.object({
                 qualityScore: z.number().min(1).max(10),
                 preservesTone: z.boolean(),
@@ -31280,7 +32006,7 @@ async function translateWithFeedback(text: string, targetLanguage: string) {
 
         // Generate improved translation based on feedback
         const { text: improvedTranslation } = await generateText({
-            model: openai('gpt-4o'), // use a larger model
+            model: openai('gpt-6.2-sol'), // use a larger model
             system: 'You are an expert literary translator.',
             prompt: `Improve this translation based on the following feedback:
       ${evaluation.specificIssues.join('\n')}
@@ -31415,25 +32141,11 @@ URL: https://bnd.by/docs/ai/build-mcp-server/
 
 Перевод Юрия Бондаренко. Оригинал: [https://modelcontextprotocol.io/docs/develop/build-server](https://modelcontextprotocol.io/docs/develop/build-server). Дата публикации: 2025-10-16.
 
-=== "npm"
+!!! info "обновление от 26 декабря 2026"
 
-    ```sh
-    npm install rehype-code-group
-    ```
+    Туториал TypeScript переведён на текущий SDK: пакет `@modelcontextprotocol/server`, `serveStdio` и `registerTool`, Node.js 20+, URL предупреждений `/alerts/active?area=` и проверка через Inspector в современной и legacy-эпохах протокола. Claude for Desktop поддерживает Linux, а в статью добавлены разделы об устранении неполадок и дальнейших шагах.
 
-=== "pnpm"
-
-    ```sh
-    pnpm add rehype-code-group
-    ```
-
-=== "yarn"
-
-    ```sh
-    yarn add rehype-code-group
-    ```
-
-В этом руководстве мы создадим простой погодный MCP‑сервер и подключим его к хосту — Claude for Desktop.
+В этом руководстве мы создадим простой погодный MCP‑сервер и подключим его к хосту — Claude for Desktop. [Полный код того, что мы будем строить, доступен здесь.](https://github.com/modelcontextprotocol/quickstart-resources/tree/main/weather-server-typescript)
 
 ## Что мы будем делать
 
@@ -31443,7 +32155,7 @@ URL: https://bnd.by/docs/ai/build-mcp-server/
 
 !!!note ""
 
-    Серверы могут подключаться к любому клиенту. Для простоты мы выбрали Claude for Desktop, но у нас также есть гайды по [созданию собственного клиента](https://modelcontextprotocol.io/docs/develop/build-client), а также [список других клиентов](https://modelcontextprotocol.io/clients).
+    Серверы могут подключаться к любому клиенту. Для простоты мы выбрали Claude for Desktop, но у нас также есть гайд по [созданию собственного клиента](https://modelcontextprotocol.io/docs/develop/build-client).
 
 ## Базовые концепции MCP
 
@@ -31466,21 +32178,13 @@ URL: https://bnd.by/docs/ai/build-mcp-server/
 
 При реализации MCP‑серверов важно аккуратно обращаться с логированием:
 
-**Для серверов на STDIO**: Никогда не пишите в стандартный вывод (stdout). Это включает:
+**Для серверов на STDIO**: никогда не используйте `console.log()`, потому что по умолчанию он пишет в стандартный вывод (stdout). Запись в stdout повредит сообщения JSON‑RPC и сломает ваш сервер.
 
-- `print()` в Python
-- `console.log()` в JavaScript
-- `fmt.Println()` в Go
-- Аналогичные функции stdout в других языках
-
-Запись в stdout повредит сообщения JSON‑RPC и сломает ваш сервер.
-
-**Для серверов на HTTP**: Логирование в стандартный вывод допустимо, так как оно не мешает HTTP‑ответам.
+**Для серверов на HTTP**: логирование в стандартный вывод допустимо, так как оно не мешает HTTP‑ответам.
 
 ### Рекомендации
 
-1.  Используйте библиотеку логирования, пишущую в `stderr` или файлы, например `logging` в Python.
-2.  В JavaScript будьте особенно внимательны — `console.log()` по умолчанию пишет в `stdout`.
+- Используйте `console.error()`, который пишет в stderr, или библиотеку логирования, которая пишет в stderr или файлы.
 
 ### Короткие примеры
 
@@ -31505,18 +32209,47 @@ node --version
 npm --version
 ```
 
-Для этого руководства потребуется Node.js версии 16 или выше.
+Для этого руководства потребуется Node.js версии 20 или выше.
 
-Теперь создадим и настроим проект:
+Теперь создадим и настроим проект.
 
-```sh
-# Инициализируем новый npm‑проект
-npm init -y
+=== "macOS/Linux"
 
-# Устанавливаем зависимости
-npm install @modelcontextprotocol/sdk zod
-npm install -D @types/node typescript
-```
+    ```sh
+    # Создаём новую директорию для проекта
+    mkdir weather
+    cd weather
+
+    # Инициализируем новый npm‑проект
+    npm init -y
+
+    # Устанавливаем зависимости
+    npm install @modelcontextprotocol/server zod
+    npm install -D @types/node typescript
+
+    # Создаём файлы
+    mkdir src
+    touch src/index.ts
+    ```
+
+=== "Windows"
+
+    ```powershell
+    # Создаём новую директорию для проекта
+    md weather
+    cd weather
+
+    # Инициализируем новый npm‑проект
+    npm init -y
+
+    # Устанавливаем зависимости
+    npm install @modelcontextprotocol/server zod
+    npm install -D @types/node typescript
+
+    # Создаём файлы
+    md src
+    new-item src\index.ts
+    ```
 
 Обновите `package.json`, добавив type: "module" и скрипт сборки:
 
@@ -31527,7 +32260,7 @@ npm install -D @types/node typescript
         "weather": "./build/index.js"
     },
     "scripts": {
-        "build": "tsc && chmod 755 build/index.js"
+        "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\""
     },
     "files": ["build"]
 }
@@ -31541,6 +32274,7 @@ npm install -D @types/node typescript
         "target": "ES2022",
         "module": "Node16",
         "moduleResolution": "Node16",
+        "types": ["node"],
         "outDir": "./build",
         "rootDir": "./src",
         "strict": true,
@@ -31557,27 +32291,17 @@ npm install -D @types/node typescript
 
 ## Создание сервера
 
-### Импорт пакетов и инициализация экземпляра
+### Импорт пакетов и настройка констант
 
 Добавьте это в начало файла `src/index.ts`:
 
 ```ts title="src/index.ts"
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 
 const NWS_API_BASE = 'https://api.weather.gov';
 const USER_AGENT = 'weather-app/1.0';
-
-// Создаём экземпляр сервера
-const server = new McpServer({
-    name: 'weather',
-    version: '1.0.0',
-    capabilities: {
-        resources: {},
-        tools: {},
-    },
-});
 ```
 
 ### Вспомогательные функции
@@ -31655,191 +32379,200 @@ interface ForecastResponse {
 
 ### Реализация выполнения инструментов
 
-Обработчик выполнения инструмента отвечает за непосредственную логику каждого инструмента. Добавим его:
+Обработчик выполнения инструмента отвечает за непосредственную логику каждого инструмента. Добавим его внутрь функции `createServer()`, которая собирает экземпляр сервера и регистрирует на нём оба инструмента:
 
 ```ts
-// Регистрируем погодные инструменты
-server.tool(
-    'get_alerts',
-    'Get weather alerts for a state',
-    {
-        state: z
-            .string()
-            .length(2)
-            .describe('Two-letter state code (e.g. CA, NY)'),
-    },
-    async ({ state }) => {
-        const stateCode = state.toUpperCase();
-        const alertsUrl = `${NWS_API_BASE}/alerts?area=${stateCode}`;
-        const alertsData = await makeNWSRequest<AlertsResponse>(alertsUrl);
+// Собираем экземпляр сервера и регистрируем его инструменты. serveStdio вызывает
+// эту функцию всякий раз, когда ему нужен экземпляр, поэтому каждый вызов должен
+// возвращать новый сервер.
+function createServer() {
+    const server = new McpServer({
+        name: 'weather',
+        version: '1.0.0',
+    });
 
-        if (!alertsData) {
+    server.registerTool(
+        'get_alerts',
+        {
+            description: 'Get weather alerts for a state',
+            inputSchema: z.object({
+                state: z
+                    .string()
+                    .length(2)
+                    .describe('Two-letter state code (e.g. CA, NY)'),
+            }),
+        },
+        async ({ state }) => {
+            const stateCode = state.toUpperCase();
+            const alertsUrl = `${NWS_API_BASE}/alerts/active?area=${stateCode}`;
+            const alertsData = await makeNWSRequest<AlertsResponse>(alertsUrl);
+
+            if (!alertsData) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: 'Failed to retrieve alerts data',
+                        },
+                    ],
+                    isError: true,
+                };
+            }
+
+            const features = alertsData.features || [];
+            if (!features.length) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: `No active alerts for ${stateCode}`,
+                        },
+                    ],
+                };
+            }
+
+            const formattedAlerts = features.map(formatAlert);
+            const alertsText = `Active alerts for ${stateCode}:\n\n${formattedAlerts.join('\n')}`;
+
             return {
                 content: [
                     {
                         type: 'text',
-                        text: 'Failed to retrieve alerts data',
+                        text: alertsText,
                     },
                 ],
             };
-        }
+        },
+    );
 
-        const features = alertsData.features || [];
-        if (features.length === 0) {
+    server.registerTool(
+        'get_forecast',
+        {
+            description: 'Get weather forecast for a location',
+            inputSchema: z.object({
+                latitude: z
+                    .number()
+                    .min(-90)
+                    .max(90)
+                    .describe('Latitude of the location'),
+                longitude: z
+                    .number()
+                    .min(-180)
+                    .max(180)
+                    .describe('Longitude of the location'),
+            }),
+        },
+        async ({ latitude, longitude }) => {
+            // Получаем данные точки сетки
+            const pointsUrl = `${NWS_API_BASE}/points/${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+            const pointsData = await makeNWSRequest<PointsResponse>(pointsUrl);
+
+            if (!pointsData) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: `Failed to retrieve grid point data for coordinates: ${latitude}, ${longitude}. This location may not be supported by the NWS API (only US locations are supported).`,
+                        },
+                    ],
+                    isError: true,
+                };
+            }
+
+            const forecastUrl = pointsData.properties?.forecast;
+            if (!forecastUrl) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: 'Failed to get forecast URL from grid point data',
+                        },
+                    ],
+                    isError: true,
+                };
+            }
+
+            // Получаем данные прогноза
+            const forecastData = await makeNWSRequest<ForecastResponse>(forecastUrl);
+            if (!forecastData) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: 'Failed to retrieve forecast data',
+                        },
+                    ],
+                    isError: true,
+                };
+            }
+
+            const periods = forecastData.properties?.periods || [];
+            if (periods.length === 0) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: 'No forecast periods available',
+                        },
+                    ],
+                    isError: true,
+                };
+            }
+
+            // Форматируем периоды прогноза
+            const formattedForecast = periods.map((period: ForecastPeriod) =>
+                [
+                    `${period.name || 'Unknown'}:`,
+                    `Temperature: ${period.temperature ?? 'Unknown'}°${period.temperatureUnit || 'F'}`,
+                    `Wind: ${period.windSpeed || 'Unknown'} ${period.windDirection || ''}`,
+                    `${period.shortForecast || 'No forecast available'}`,
+                    '---',
+                ].join('\n'),
+            );
+
+            const forecastText = `Forecast for ${latitude}, ${longitude}:\n\n${formattedForecast.join('\n')}`;
+
             return {
                 content: [
                     {
                         type: 'text',
-                        text: `No active alerts for ${stateCode}`,
+                        text: forecastText,
                     },
                 ],
             };
-        }
+        },
+    );
 
-        const formattedAlerts = features.map(formatAlert);
-        const alertsText = `Active alerts for ${stateCode}:\n\n${formattedAlerts.join(
-            '\n',
-        )}`;
-
-        return {
-            content: [
-                {
-                    type: 'text',
-                    text: alertsText,
-                },
-            ],
-        };
-    },
-);
-
-server.tool(
-    'get_forecast',
-    'Get weather forecast for a location',
-    {
-        latitude: z
-            .number()
-            .min(-90)
-            .max(90)
-            .describe('Latitude of the location'),
-        longitude: z
-            .number()
-            .min(-180)
-            .max(180)
-            .describe('Longitude of the location'),
-    },
-    async ({ latitude, longitude }) => {
-        // Получаем данные по координатам точки
-        const pointsUrl = `${NWS_API_BASE}/points/${latitude.toFixed(
-            4,
-        )},${longitude.toFixed(4)}`;
-        const pointsData = await makeNWSRequest<PointsResponse>(pointsUrl);
-
-        if (!pointsData) {
-            return {
-                content: [
-                    {
-                        type: 'text',
-                        text: `Failed to retrieve grid point data for coordinates: ${latitude}, ${longitude}. This location may not be supported by the NWS API (only US locations are supported).`,
-                    },
-                ],
-            };
-        }
-
-        const forecastUrl = pointsData.properties?.forecast;
-        if (!forecastUrl) {
-            return {
-                content: [
-                    {
-                        type: 'text',
-                        text: 'Failed to get forecast URL from grid point data',
-                    },
-                ],
-            };
-        }
-
-        // Получаем данные прогноза
-        const forecastData =
-            await makeNWSRequest<ForecastResponse>(forecastUrl);
-        if (!forecastData) {
-            return {
-                content: [
-                    {
-                        type: 'text',
-                        text: 'Failed to retrieve forecast data',
-                    },
-                ],
-            };
-        }
-
-        const periods = forecastData.properties?.periods || [];
-        if (periods.length === 0) {
-            return {
-                content: [
-                    {
-                        type: 'text',
-                        text: 'No forecast periods available',
-                    },
-                ],
-            };
-        }
-
-        // Форматируем периоды прогноза
-        const formattedForecast = periods.map((period: ForecastPeriod) =>
-            [
-                `${period.name || 'Unknown'}:`,
-                `Temperature: ${
-                    period.temperature || 'Unknown'
-                }°${period.temperatureUnit || 'F'}`,
-                `Wind: ${
-                    period.windSpeed || 'Unknown'
-                } ${period.windDirection || ''}`,
-                `${period.shortForecast || 'No forecast available'}`,
-                '---',
-            ].join('\n'),
-        );
-
-        const forecastText = `Forecast for ${latitude}, ${longitude}:\n\n${formattedForecast.join(
-            '\n',
-        )}`;
-
-        return {
-            content: [
-                {
-                    type: 'text',
-                    text: forecastText,
-                },
-            ],
-        };
-    },
-);
+    return server;
+}
 ```
 
 ### Запуск сервера
 
-Наконец, реализуем функцию `main` для запуска сервера:
+Наконец, обслужим сервер через stdio:
 
 ```ts
-async function main() {
-    const transport = new StdioServerTransport();
-    await server.connect(transport);
-    console.error('Weather MCP Server running on stdio');
-}
-
-main().catch((error) => {
-    console.error('Fatal error in main():', error);
-    process.exit(1);
+serveStdio(createServer, {
+    onerror: (error) => console.error('Weather MCP Server error:', error),
 });
+console.error('Weather MCP Server running on stdio');
 ```
 
-Не забудьте выполнить `npm run build`, чтобы собрать сервер! Это критически важный шаг для успешного подключения сервера.
+`serveStdio` согласует ревизию протокола с каждым клиентом, поэтому один и тот же сервер отвечает и клиентам 2026-07-28, и клиентам, которые по-прежнему начинают с рукопожатия `initialize` эпохи 2025. Он вызывает `createServer()` всякий раз, когда нужен экземпляр, в том числе один раз для пробы `server/discover`, которая отбрасывается, если клиент откатывается к `initialize`. Поэтому фабрика каждый раз возвращает новый `McpServer`. Ручная связка через `server.connect(new StdioServerTransport())` по-прежнему компилируется, но сервер, запущенный так, обслуживает только клиентов эпохи 2025.
+
+Не забудьте выполнить `npm run build`, чтобы собрать сервер. Это важный шаг для успешного подключения сервера.
+
+Чтобы проверить, что сервер отвечает клиентам 2026-07-28, перечислите его инструменты через [Inspector CLI](https://modelcontextprotocol.io/docs/tools/inspector/cli) в [эпохе протокола](https://modelcontextprotocol.io/docs/tools/inspector/protocol-eras) `modern`:
+
+```bash
+npx @modelcontextprotocol/inspector --cli node build/index.js --protocol-era modern --method tools/list
+```
+
+По умолчанию Inspector использует эпоху `legacy`, которая проверяет только рукопожатие эпохи 2025, поэтому выполните ту же команду ещё раз с `--protocol-era legacy`. Оба запуска должны перечислить `get_alerts` и `get_forecast`.
 
 Теперь протестируем сервер из существующего MCP‑хоста — Claude for Desktop.
 
 ## Тестирование сервера в Claude for Desktop
-
-!!!info ""
-
-    Приложение Claude for Desktop пока недоступно в Linux. Пользователи Linux могут перейти к туториалу [Building a client](https://modelcontextprotocol.io/docs/develop/build-client) и создать MCP‑клиент, подключающийся к только что созданному серверу.
 
 Сначала убедитесь, что у вас установлен Claude for Desktop. [Скачать последнюю версию можно здесь](https://claude.ai/download). Если он уже установлен, **убедитесь, что приложение обновлено до последней версии**.
 
@@ -31847,24 +32580,53 @@ main().catch((error) => {
 
 Например, если у вас установлен [VS Code](https://code.visualstudio.com/):
 
-```sh
-code $env:AppData\Claude\claude_desktop_config.json
-```
+=== "Linux"
+
+    ```sh
+    code ~/.config/Claude/claude_desktop_config.json
+    ```
+
+=== "macOS"
+
+    ```sh
+    code ~/Library/Application\ Support/Claude/claude_desktop_config.json
+    ```
+
+=== "Windows"
+
+    ```powershell
+    code $env:AppData\Claude\claude_desktop_config.json
+    ```
 
 Затем добавьте ваши серверы в ключ `mcpServers`. Элементы UI для MCP появятся в Claude for Desktop только если настроен хотя бы один сервер.
 
 В нашем случае добавим единственный сервер погоды следующим образом:
 
-```json
-{
-    "mcpServers": {
-        "weather": {
-            "command": "node",
-            "args": ["C:\\PATH\\TO\\PARENT\\FOLDER\\weather\\build\\index.js"]
+=== "macOS/Linux"
+
+    ```json
+    {
+        "mcpServers": {
+            "weather": {
+                "command": "node",
+                "args": ["/ABSOLUTE/PATH/TO/PARENT/FOLDER/weather/build/index.js"]
+            }
         }
     }
-}
-```
+    ```
+
+=== "Windows"
+
+    ```json
+    {
+        "mcpServers": {
+            "weather": {
+                "command": "node",
+                "args": ["C:\\PATH\\TO\\PARENT\\FOLDER\\weather\\build\\index.js"]
+            }
+        }
+    }
+    ```
 
 Это сообщает Claude for Desktop:
 
@@ -31875,15 +32637,7 @@ code $env:AppData\Claude\claude_desktop_config.json
 
 ### Тест с командами
 
-Проверим, что Claude for Desktop «видит» два инструмента, которые предоставляет наш сервер `weather`. Для этого найдите иконку «Поиск и инструменты» :fontawesome-solid-sliders-h::
-
-![icon](./build-mcp-server-2.png)
-
-После нажатия на иконку ползунков вы должны увидеть два инструмента:
-
-![вы должны увидеть два инструмента](./build-mcp-server-3.png)
-
-Если иконка настроек инструментов появилась, можно протестировать сервер, выполняя в Claude for Desktop команды:
+Задайте Claude for Desktop такие вопросы. Он должен вызвать инструменты вашего сервера `weather`:
 
 - What’s the weather in Sacramento?
 - What are the active weather alerts in Texas?
@@ -31891,6 +32645,8 @@ code $env:AppData\Claude\claude_desktop_config.json
 ![What’s the weather in Sacramento?](./build-mcp-server-1.png)
 
 ![What are the active weather alerts in Texas?](./build-mcp-server-4.png)
+
+Если этого не произошло, см. раздел [Устранение неполадок](#troubleshooting).
 
 !!!info ""
 
@@ -31906,6 +32662,92 @@ code $env:AppData\Claude\claude_desktop_config.json
 4.  Результаты отправляются обратно Claude
 5.  Claude формирует ответ на естественном языке
 6.  Ответ показывается вам
+
+## Устранение неполадок {#troubleshooting}
+
+### Проблемы интеграции с Claude for Desktop
+
+**Получение логов Claude for Desktop**
+
+Логи Claude.app, связанные с MCP, пишутся в файлы в `~/Library/Logs/Claude` (macOS) или `~/.config/Claude/logs/` (Linux):
+
+- `mcp.log` содержит общие логи о подключениях MCP и ошибках подключения.
+- Файлы с именами `mcp-server-SERVERNAME.log` содержат вывод stderr указанного сервера. Серверы stdio могут использовать stderr для всего логирования, поэтому эти файлы не ограничиваются ошибками.
+
+Следующей командой можно показать последние логи и следить за новыми:
+
+=== "macOS"
+
+    ```bash
+    # Проверяем логи Claude на ошибки
+    tail -n 20 -f ~/Library/Logs/Claude/mcp*.log
+    ```
+
+=== "Linux"
+
+    ```bash
+    # Проверяем логи Claude на ошибки
+    tail -n 20 -f ~/.config/Claude/logs/mcp*.log
+    ```
+
+**Сервер не появляется в Claude**
+
+1.  Проверьте синтаксис файла `claude_desktop_config.json`
+2.  Убедитесь, что путь к проекту абсолютный, а не относительный
+3.  Полностью перезапустите Claude for Desktop
+
+!!! warning "Важно"
+
+    Чтобы правильно перезапустить Claude for Desktop, приложение нужно полностью закрыть:
+
+    - **Windows**: щёлкните правой кнопкой по значку Claude в системном трее (он может быть скрыт в меню скрытых значков) и выберите «Quit» или «Exit».
+    - **macOS**: используйте Cmd+Q или выберите «Quit Claude» в строке меню.
+    - **Linux**: щёлкните правой кнопкой по значку Claude в системном трее и выберите «Quit» либо выполните в терминале `pkill -f claude-desktop`.
+
+    Простое закрытие окна не завершает приложение полностью, и изменения конфигурации MCP‑сервера не вступят в силу.
+
+**Вызовы инструментов молча завершаются ошибкой**
+
+Если Claude пытается использовать инструменты, но они завершаются ошибкой:
+
+1.  Проверьте логи Claude на ошибки
+2.  Убедитесь, что сервер собирается и запускается без ошибок
+3.  Попробуйте перезапустить Claude for Desktop
+
+**Ничего из этого не помогает. Что делать?**
+
+Обратитесь к [руководству по отладке](https://modelcontextprotocol.io/docs/tools/debugging): там есть более удобные инструменты и более подробные указания.
+
+### Проблемы Weather API
+
+**Ошибка: Failed to retrieve grid point data**
+
+Обычно это значит одно из следующего:
+
+1.  Координаты находятся за пределами США
+2.  У NWS API есть неполадки
+3.  Вас ограничивают по частоте запросов
+
+Исправление:
+
+- Проверьте, что используете координаты в США
+- Добавьте небольшую задержку между запросами
+- Проверьте страницу статуса NWS API
+
+**Ошибка: No active alerts for \[STATE]**
+
+Это не ошибка: просто сейчас нет активных погодных предупреждений для этого штата. Попробуйте другой штат или проверьте во время суровой погоды.
+
+!!! note "Примечание"
+
+    Для более продвинутого устранения неполадок см. руководство [Debugging MCP](https://modelcontextprotocol.io/docs/tools/debugging).
+
+## Дальнейшие шаги
+
+- [Создание клиента](https://modelcontextprotocol.io/docs/develop/build-client) — как написать собственный MCP‑клиент, который подключается к вашему серверу
+- [Примеры серверов](https://modelcontextprotocol.io/examples) — галерея официальных MCP‑серверов и реализаций
+- [Руководство по отладке](https://modelcontextprotocol.io/docs/tools/debugging) — как эффективно отлаживать MCP‑серверы и интеграции
+- [Сборка с Agent Skills](https://modelcontextprotocol.io/docs/develop/build-with-agent-skills) — навыки агента, которые проводят AI‑ассистентов через проектирование сервера
 
 <small>Источник — <https://modelcontextprotocol.io/docs/develop/build-server></small>
 

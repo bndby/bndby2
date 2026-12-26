@@ -11,6 +11,10 @@ URL: https://bnd.by/docs/ai/ai-api-v-brauzere/
 
 Материал подготовлен Юрием Бондаренко. Источники: [https://developer.chrome.com/docs/ai/built-in/overview](https://developer.chrome.com/docs/ai/built-in/overview), [https://developer.chrome.com/docs/ai/built-in-apis](https://developer.chrome.com/docs/ai/built-in-apis), [https://developer.chrome.com/docs/ai/get-started](https://developer.chrome.com/docs/ai/get-started). Остальные источники указаны в конце страницы. Дата публикации: 2026-05-11.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Статус Built-in AI обновился: Translator доступен в Chrome 138 на десктопе и в Chrome 161 на Android, Language Detector — в Chrome 138 на десктопе и в Chrome 157 на Android. Prompt API для веба указан как Chrome 148, для расширений — Chrome 138. Начиная с Chrome 160 неиспользуемые встроенные модели удаляются через 45 дней. Модели foundation по-прежнему рассчитаны на десктоп.
+
 <script type="module" src="/bndby-chatbot.js"></script>
 
 !!!example "Пример чат-бота"
@@ -49,17 +53,19 @@ Built-in AI — это набор Web API, которые запускаются
 
 На момент написания экосистема выглядит так:
 
-- Стабильно в Chrome 138+ (Web + Extensions): `LanguageDetector`, `Translator`, `Summarizer`.
-- `Prompt API`: доступен в Extensions раньше, для Web‑ rollout запланирован в более поздних версиях (в статус‑таблицах указан Chrome 148).
-- `Writer` / `Rewriter` / `Proofreader`: находятся в ранних стадиях (developer/origin trial).
+- `Translator`: стабильно в Chrome 138 на десктопе и в Chrome 161 на Chrome для Android, включая Custom Tabs. Android WebView и Android Automotive не поддерживаются. В расширениях — с Chrome 138.
+- `LanguageDetector`: стабильно в Chrome 138 на десктопе и в Chrome 157 на Chrome для Android, включая Custom Tabs. Android WebView не поддерживается. В расширениях — с Chrome 138.
+- `Summarizer`: стабильно в Chrome 138 для веба и расширений.
+- `Prompt API`: в таблице статуса для веба указан Chrome 148 с Intent to Ship, для расширений — Chrome 138. Текст страницы статуса по-прежнему описывает веб-сценарий как origin trial. Параметры сэмплирования для веба остаются в origin trial.
+- `Writer` / `Rewriter` / `Proofreader`: developer trial и для веба, и для расширений.
 
-Практический вывод: для обычных веб‑приложений сейчас надёжнее опираться на `LanguageDetector`, `Translator`, `Summarizer`. Генеративные сценарии стоит строить гибридно: использовать локально при доступности и переключаться на сервер при отсутствии поддержки.
+Практический вывод: для обычных веб‑приложений надёжнее опираться на `LanguageDetector`, `Translator` и `Summarizer`. Генеративные сценарии стоит строить гибридно: использовать локально при доступности и переключаться на сервер при отсутствии поддержки.
 
 ![Статус и набор Built-in AI API](./chrome-built-in-apis-cover.png)
 
 ## Ограничения и требования
 
-1) Платформенная приоритетность: многие возможности рассчитаны в первую очередь на десктопы — мобильные устройства пока ограничены.
+1) Платформенная приоритетность: модели foundation доступны на десктопе и ноутбуках, а не на мобильных устройствах. Экспертные модели уже работают на Android: Language Detector с Chrome 157, Translator с Chrome 161 на поддерживаемых устройствах. Android WebView не поддерживается, для Translator также не поддерживается Android Automotive. Начиная с Chrome 160 Chrome автоматически удаляет встроенные модели, которыми не пользовались 45 дней подряд.
 
 2) Требования к железу и дисковому пространству. Для некоторых моделей у Chrome указываются существенные условия (в документации встречается ~22 ГБ для профиля Chrome), а также требования к RAM/CPU/GPU для корректной работы и быстрой загрузки.
 

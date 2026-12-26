@@ -11,6 +11,10 @@ URL: https://bnd.by/docs/js/temporal-cookbook/
 
 Перевод Юрия Бондаренко. Оригинал: [https://tc39.es/proposal-temporal/docs/cookbook.html](https://tc39.es/proposal-temporal/docs/cookbook.html). Дата публикации: 2026-07-21.
 
+!!! info "обновление от 26 декабря 2026"
+
+    В примере обратного отсчёта длительность теперь берётся по модулю через `duration.abs()`, а слова `since` и `until` поменялись местами: отрицательный знак означает, что событие уже прошло.
+
 ## Обзор
 
 `Temporal` — современный API JavaScript для работы с датами, временем, часовыми поясами и календарями. Он помогает безопасно выполнять вычисления и преобразования, избегая неоднозначностей и ошибок старого объекта `Date`.
@@ -1126,7 +1130,7 @@ assert.equal(`${result2}`, 'PT240M');
 const duration = Temporal.Now.instant().until(
     Temporal.Instant.from('2020-04-01T13:00-07:00[America/Los_Angeles]'),
 );
-`It's ${duration.toLocaleString()} ${duration.sign < 0 ? 'until' : 'since'} the TC39 Temporal presentation`;
+`It's ${duration.abs().toLocaleString()} ${duration.sign < 0 ? 'since' : 'until'} the TC39 Temporal presentation`;
 ```
 
 ### Следующий переход смещения в часовом поясе

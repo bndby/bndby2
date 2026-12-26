@@ -11,12 +11,16 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
 Перевод Юрия Бондаренко. Оригинал: [https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using). Дата публикации: 2025-12-16.
 
+!!! info "обновление от 26 декабря 2026"
+
+    Руководство MDN дополнили переходами, ограниченными элементом, и методом `ViewTransition.waitUntil()`. Уточнены область снимков, корень дерева псевдоэлементов и способ получить активный переход через `Element.startViewTransition()`.
+
 ## Процесс перехода представления
 
 Рассмотрим процесс работы перехода представления:
 
 1.  Переход представления запускается. Способ запуска зависит от типа перехода:
-    - В случае переходов внутри документа (SPA) переход запускается путём передачи функции, которая вызывает обновление DOM, в качестве колбэка методу [`document.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition).
+    - В случае переходов внутри документа (SPA) переход запускается путём передачи функции, которая вызывает обновление DOM, в качестве колбэка методу [`document.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) или методу [`element.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/startViewTransition) для [переходов, ограниченных элементом](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using_element-scoped).
 
     - В случае межстраничных переходов (MPA) переход запускается инициацией навигации к новому документу. И текущий, и целевой документы навигации должны находиться на одном источнике (origin) и включить поддержку перехода через at-правило [`@view-transition`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@view-transition) в их CSS с дескриптором `navigation` со значением `auto`.
 
@@ -24,7 +28,7 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
         Активный переход представления имеет связанный экземпляр [ViewTransition](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition) (например, возвращаемый методом `startViewTransition()` в случае переходов внутри документа (SPA)). Объект `ViewTransition` включает несколько промисов, позволяющих выполнять код в ответ на достижение различных этапов процесса перехода. См. раздел [Управление переходами с помощью JavaScript](#controlling_view_transitions_with_javascript) для получения дополнительной информации.
 
-2.  На текущем (старом) представлении API захватывает статические **снимки** элементов, у которых объявлено свойство [`view-transition-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/view-transition-name).
+2.  На текущем (старом) представлении API захватывает статические **снимки** элементов внутри области перехода, у которых объявлено свойство [`view-transition-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/view-transition-name), отличное от `none`. По умолчанию область — весь документ для переходов, ограниченных документом, и элемент, на котором вызван `startViewTransition()`, вместе со всеми его потомками для переходов, ограниченных элементом.
 
 3.  Происходит изменение представления:
     - В случае переходов внутри документа (SPA) вызывается колбэк, переданный в `startViewTransition()`, что приводит к изменению DOM.
@@ -39,7 +43,7 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
 5.  Снимки старой страницы анимируются «наружу», а снимки нового представления анимируются «внутрь». По умолчанию снимки старого представления анимируются от [`opacity`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/opacity) 1 до 0, а снимки нового представления — от `opacity` 0 до 1, что создаёт эффект перекрёстного затухания.
 
-6.  Когда анимации перехода достигают конечных состояний, промис [`ViewTransition.finished`](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/finished) выполняется, позволяя вам реагировать.
+6.  Когда анимации перехода достигают конечных состояний, снимки уничтожаются, и промис [`ViewTransition.finished`](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/finished) выполняется, позволяя вам реагировать. При необходимости переход можно задержать до выполнения заданного промиса с помощью метода [`ViewTransition.waitUntil()`](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/waitUntil).
 
 !!!note "Видимость страницы"
 
@@ -47,7 +51,7 @@ URL: https://bnd.by/docs/css/using-transition-api/
 
 ### О снимках
 
-Стоит отметить, что когда мы говорим о переходах представлений, мы обычно используем термин _снимок_ для обозначения части страницы, у которой объявлено свойство `view-transition-name`. Эти секции будут анимироваться отдельно от других частей страницы с другими значениями `view-transition-name`. Хотя процесс анимации снимка через переход представления фактически включает два отдельных снимка — один старого и один нового состояния UI — мы используем слово «снимок» для обозначения всей области страницы для простоты.
+Стоит отметить, что когда мы говорим о переходах представлений, мы обычно используем термин _снимок_ для обозначения части области перехода, у которой объявлено свойство `view-transition-name`. Эти секции будут анимироваться отдельно от других частей области с другими значениями `view-transition-name`. Хотя процесс анимации снимка через переход представления фактически включает два отдельных снимка — один старого и один нового состояния UI — мы используем слово «снимок» для обозначения обоих для простоты.
 
 Снимок старого состояния UI — это статическое изображение, поэтому пользователь не может взаимодействовать с ним во время анимации «наружу».
 
@@ -58,14 +62,18 @@ URL: https://bnd.by/docs/css/using-transition-api/
 Для создания исходящей и входящей анимаций переходов API создаёт дерево псевдоэлементов следующей структуры:
 
 ```plain
-::view-transition
-└─ ::view-transition-group(root)
-  └─ ::view-transition-image-pair(root)
-      ├─ ::view-transition-old(root)
-      └─ ::view-transition-new(root)
+root
+  ├─ ::view-transition
+  │  └─ ::view-transition-group(root)
+  │     └─ ::view-transition-image-pair(root)
+  │        ├─ ::view-transition-old(root)
+  │        └─ ::view-transition-new(root)
+  ├─ head
+  └─ body
+     └─ …
 ```
 
-В случае переходов внутри документа (SPA) дерево псевдоэлементов становится доступным в документе. В случае межстраничных переходов (MPA) дерево псевдоэлементов становится доступным только в целевом документе.
+В случае переходов внутри документа (SPA) дерево псевдоэлементов становится доступным в документе. Для переходов, ограниченных документом, корневой элемент — `<html>`. Для переходов, ограниченных элементом, корневой элемент — тот, на котором был вызван `startViewTransition()`. В случае межстраничных переходов (MPA) дерево псевдоэлементов становится доступным только в целевом документе.
 
 Наиболее интересные части структуры дерева:
 
@@ -225,15 +233,19 @@ figcaption {
 С применением этого CSS сгенерированное дерево псевдоэлементов теперь будет выглядеть так:
 
 ```plain
-::view-transition
-├─ ::view-transition-group(root)
-│ └─ ::view-transition-image-pair(root)
-│     ├─ ::view-transition-old(root)
-│     └─ ::view-transition-new(root)
-└─ ::view-transition-group(figure-caption)
-  └─ ::view-transition-image-pair(figure-caption)
-      ├─ ::view-transition-old(figure-caption)
-      └─ ::view-transition-new(figure-caption)
+html
+  ├─ ::view-transition
+  |  ├─ ::view-transition-group(root)
+  │  │  └─ ::view-transition-image-pair(root)
+  │  │     ├─ ::view-transition-old(root)
+  │  │     └─ ::view-transition-new(root)
+  |  └─ ::view-transition-group(figure-caption)
+  │     └─ ::view-transition-image-pair(figure-caption)
+  │        ├─ ::view-transition-old(figure-caption)
+  │        └─ ::view-transition-new(figure-caption)
+  ├─ head
+  └─ body
+     └─ …
 ```
 
 Существование второго набора псевдоэлементов позволяет применять отдельные стили перехода представления только к `<figcaption>`. Разные захваты старого и нового представлений обрабатываются независимо друг от друга.
@@ -322,9 +334,9 @@ figcaption {
 
 Доступ к `ViewTransition` можно получить следующими способами:
 
-1.  Через свойство {{domxref("Document.activeViewTransition")}}. Это обеспечивает согласованный способ доступа к активному переходу представления в любом контексте, без необходимости сохранять его для лёгкого доступа позже.
+1.  Через свойство [`Document.activeViewTransition`](https://developer.mozilla.org/en-US/docs/Web/API/Document/activeViewTransition) или [`Element.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/startViewTransition). Это обеспечивает согласованный способ доступа к активному переходу представления в любом контексте, без необходимости сохранять его для лёгкого доступа позже.
 
-2.  В случае переходов внутри документа (SPA) метод {{domxref("Document.startViewTransition()", "document.startViewTransition()")}} возвращает `ViewTransition`, связанный с переходом.
+2.  В случае переходов внутри документа (SPA) метод [`document.startViewTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) возвращает `ViewTransition`, связанный с переходом.
 
 3.  В случае межстраничных (MPA) переходов:
     - Событие [`pageswap`](https://developer.mozilla.org/en-US/docs/Web/API/Window/pageswap_event) срабатывает, когда документ вот-вот будет выгружен из-за навигации. Его объект события ([`PageSwapEvent`](https://developer.mozilla.org/en-US/docs/Web/API/PageSwapEvent)) предоставляет доступ к `ViewTransition` через свойство [`PageSwapEvent.viewTransition`](https://developer.mozilla.org/en-US/docs/Web/API/PageSwapEvent/viewTransition), а также к [`NavigationActivation`](https://developer.mozilla.org/en-US/docs/Web/API/NavigationActivation) через [`PageSwapEvent.activation`](https://developer.mozilla.org/en-US/docs/Web/API/PageSwapEvent/activation), содержащему тип навигации и записи истории текущего и целевого документов.
