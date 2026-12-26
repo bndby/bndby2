@@ -71,6 +71,8 @@ _state: dict[str, Any] = {
     "pages": {},
     "markdown": {},
     "git_dates": {},
+    "git_complete": None,
+    "post_dates": {},
 }
 
 
@@ -79,6 +81,8 @@ def on_config(config):
     _state["pages"] = {}
     _state["markdown"] = {}
     _state["git_dates"] = {}
+    _state["git_complete"] = None
+    _state["post_dates"] = {}
     return config
 
 
@@ -89,6 +93,9 @@ def on_page_markdown(markdown, *, page, config, files):
 
     if not _is_post(page):
         return markdown
+
+    if src:
+        _state["post_dates"][src] = _meta_date(page)
 
     sources, kind = _classify_sources(markdown, page)
     page.meta["ai_sources"] = sources
@@ -164,7 +171,32 @@ def _meta_date(page) -> str | None:
     return text[:10] if text else None
 
 
+def _git_history_complete() -> bool:
+    cached = _state.get("git_complete")
+    if cached is not None:
+        return bool(cached)
+    root = _state["root"]
+    complete = False
+    if root is not None:
+        try:
+            out = subprocess.check_output(
+                ["git", "rev-parse", "--is-shallow-repository"],
+                cwd=root,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).strip()
+            complete = out == "false"
+        except (OSError, subprocess.CalledProcessError):
+            complete = False
+    _state["git_complete"] = complete
+    if not complete:
+        log.info("Git history is shallow or unavailable; sitemap dates fall back to front matter")
+    return complete
+
+
 def _git_date(rel_path: str) -> str | None:
+    if not _git_history_complete():
+        return None
     cache = _state["git_dates"]
     if rel_path in cache:
         return cache[rel_path]
@@ -183,6 +215,21 @@ def _git_date(rel_path: str) -> str | None:
             date = None
     cache[rel_path] = date
     return date
+
+
+def _category_folder(slug: str | None) -> str | None:
+    if slug == "квант":
+        return "quantum"
+    return slug
+
+
+def _post_front_matter_dates(folder: str | None = None) -> list[str | None]:
+    dates = []
+    for src, date in _state["post_dates"].items():
+        if folder and _post_category_dir(src) != folder:
+            continue
+        dates.append(date)
+    return dates
 
 
 def _latest(dates: list[str | None]) -> str | None:
@@ -399,17 +446,26 @@ def _page_record(page, config) -> dict[str, Any]:
     elif kind == "cv":
         modified = _git_date("docs/cv")
     elif kind in ("category", "pagination"):
-        category = _category_slug(page_url)
+        folder = _category_folder(_category_slug(page_url))
         modified = _latest(
             [
                 _git_date(str(Path("docs") / Path(item).parent))
                 for item in _state["markdown"]
                 if item.startswith("posts/")
-                and (category is None or f"/{_post_category_dir(item)}/" in f"/{item}")
+                and (folder is None or _post_category_dir(item) == folder)
             ]
         )
     if not modified:
-        modified = published
+        if kind == "post":
+            modified = published
+        elif kind == "home" or (kind == "pagination" and not _category_slug(page_url)):
+            modified = _latest(_post_front_matter_dates())
+        elif kind in ("category", "pagination"):
+            modified = _latest(
+                _post_front_matter_dates(_category_folder(_category_slug(page_url)))
+            )
+        else:
+            modified = published
 
     canonical = page.canonical_url or _abs_url(page_url)
     description = page.meta.get("description") or config.site_description
