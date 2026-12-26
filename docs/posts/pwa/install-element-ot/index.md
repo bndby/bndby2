@@ -15,7 +15,7 @@ slug: install-element-ot
 
 <!-- more -->
 
-![image](./fig1.png)
+![Синяя кнопка Install с иконкой загрузки](./fig1.png)
 
 Команда Microsoft Edge совместно с командой Chrome реализовала элемент `<install>` в Chromium. Теперь его можно тестировать за флагом в Chrome или Edge начиная с версии 148, а также в рамках [origin trial](https://developer.chrome.com/origintrials#/view_trial/506092008125759489), который доступен в обоих браузерах с версии 148 по 153.
 
@@ -197,3 +197,5 @@ Origin trial доступен в Chrome и Edge с версии 148 по 153, и
 - [Запись в Chrome Platform Status](https://chromestatus.com/feature/5152834368700416)
 - [The Web Install API is ready for testing](https://blogs.windows.com/msedgedev/2025/11/24/the-web-install-api-is-ready-for-testing/) (блог Edge)
 - [Explainer Web Install API](https://github.com/MicrosoftEdge/MSEdgeExplainers/blob/main/WebInstall/explainer.md)
+
+<small>Источник: <https://developer.chrome.com/blog/install-element-ot></small>

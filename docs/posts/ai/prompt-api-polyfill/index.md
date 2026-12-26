@@ -8,7 +8,7 @@ tags:
     - javascript
 categories:
     - AI
-slug: propmp-api-polyfill
+slug: prompt-api-polyfill
 ---
 
 # Экспериментальный полифилл для Prompt API

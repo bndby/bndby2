@@ -1,8 +1,11 @@
 site_name: Юрий Бондаренко
 site_url: https://bnd.by/
 site_description: Юрий Бондаренко - фулстек разработчик, архитектор, ментор
-site_author: bnd.by
+site_author: Юрий Бондаренко
 copyright: (☭) 1981
+
+hooks:
+    - hooks/ai_discovery.py
 
 theme:
     name: materialx

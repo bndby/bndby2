@@ -31,3 +31,7 @@ properdocs serve
 ```
 
 После запуска сайт доступен по адресу [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+
+## Файлы для поиска и агентов
+
+Сборка публикует `llms.txt`, `llms-full.txt`, `feed.xml` и markdown-копию каждой страницы (`index.md` рядом с HTML). В HTML есть ссылки `rel="alternate"` на markdown и `rel="describedby"` на `llms.txt`. Sitemap берёт `lastmod` из даты последнего изменения исходников в git.
