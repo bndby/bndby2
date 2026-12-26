@@ -15,9 +15,13 @@ Code Connect связывает компоненты из вашей кодов�
 
 <!-- more -->
 
+!!! info "обновление от 26 декабря 2026"
+
+    Code Connect доступен и на плане Professional: одна активная библиотека и один активный фреймворк. В UI можно подключать несколько репозиториев, примеры связей включают React, SwiftUI, Jetpack Compose и Vue. Добавлены параметр `apiUrl`, правила нескольких фреймворков и руководства по SwiftUI и Jetpack Compose. Для CI на Professional используется персональный токен.
+
 !!! info "Информация"
 
-    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Organization и Enterprise](https://www.figma.com/pricing/)
+    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Professional, Organization и Enterprise](https://www.figma.com/pricing/). На плане Professional можно иметь одну активную библиотеку и один активный фреймворк.
 
 ## Code Connect CLI {#code-connect-cli}
 
@@ -27,7 +31,7 @@ Code Connect связывает компоненты из вашей кодов�
 
 ## Code Connect UI {#code-connect-ui}
 
-**Code Connect UI** позволяет связывать компоненты непосредственно в Figma, а при интеграции с GitHub — получать доступ к репозиторию и дополнительному контексту для сопоставления. UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React и Vue). Это упрощает масштабирование для команд дизайна и разработки. В будущем планируются автоматическое сопоставление и расширенная поддержка фреймворков. **[Начало работы с Code Connect UI →](#getting-started-with-code-connect-ui)**
+**Code Connect UI** позволяет связывать компоненты непосредственно в Figma, а при интеграции с GitHub — получать доступ к репозиторию и дополнительному контексту для сопоставления. UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React, SwiftUI, Jetpack Compose и Vue). Это упрощает масштабирование для команд дизайна и разработки. В будущем планируются автоматическое сопоставление и расширенная поддержка фреймворков. **[Начало работы с Code Connect UI →](#getting-started-with-code-connect-ui)**
 
 !!! info "Информация"
 
@@ -69,6 +73,8 @@ Code Connect CLI также включает интеграции для кон�
 
 - **[React (и React Native) →](#connecting-react-components)**
 - **[HTML (например, Web Components, Angular и Vue) →](#connecting-web-components)**
+- **[SwiftUI →](#connecting-swiftui-components)**
+- **[Jetpack Compose →](#connecting-jetpack-compose-components)**
 
 ## Публикация в Figma для упрощения передачи в разработку {#publish-to-figma}
 
@@ -82,7 +88,7 @@ Code Connect CLI также включает интеграции для кон�
 
 !!! info "Информация"
 
-    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Organization и Enterprise](https://www.figma.com/pricing/)
+    Доступно на [тарифном месте (seat) Dev или Full](https://help.figma.com/hc/en-us/articles/360040328273-Seats-in-Figma#seat-types) в рамках [планов Professional, Organization и Enterprise](https://www.figma.com/pricing/). На плане Professional можно иметь одну активную библиотеку и один активный фреймворк.
 
     Требуется файл библиотеки Figma с опубликованными дизайн-компонентами
 
@@ -150,7 +156,7 @@ Code Connect UI позволяет сопоставить дизайн-комп�
 
 ### Подключение одного компонента к нескольким фреймворкам {#connecting-one-component-to-multiple-frameworks}
 
-Code Connect UI поддерживает **связи «один ко многим»**, позволяя сопоставить один дизайн-компонент с несколькими компонентами кода на разных языках или фреймворках. Например, дизайн-компонент `Button` можно одновременно связать с реализациями на React и Vue.
+Code Connect UI поддерживает **связи «один ко многим»**, позволяя сопоставить один дизайн-компонент с несколькими компонентами кода на разных языках или фреймворках. Например, дизайн-компонент `Button` можно одновременно связать с реализациями на React, SwiftUI, Jetpack Compose и Vue.
 
 Это полезно, когда дизайн-система поставляет компоненты для нескольких платформ. Каждая связь независима: для каждого фреймворка можно указать разные пути к файлам, имена компонентов и пользовательские инструкции.
 
@@ -203,9 +209,9 @@ Code Connect UI поддерживает **связи «один ко многи
 
 ---
 
-## Подключение репозитория GitHub {#connect-to-your-github-repository}
+## Подключение репозиториев GitHub {#connect-to-your-github-repository}
 
-Подключение репозитория GitHub к Figma позволяет Code Connect UI обращаться к кодовой базе, упрощает сопоставление компонентов и добавляет контекст для этих сопоставлений.
+Подключение репозиториев GitHub к Figma позволяет Code Connect UI обращаться к кодовой базе, упрощает сопоставление компонентов и добавляет контекст для этих сопоставлений.
 
 !!! info "Информация"
 
@@ -213,46 +219,35 @@ Code Connect UI поддерживает **связи «один ко многи
 
 ### Что даёт интеграция {#chto-daet-integratsiya}
 
-При подключении репозитория GitHub к Code Connect UI в Figma становятся доступны следующие возможности:
+При подключении одного или нескольких репозиториев GitHub через Code Connect UI становятся доступны следующие возможности:
 
 - **Подсказки из кодовой базы**: поля сопоставления компонентов автодополняются путями к файлам и именами компонентов из репозитория, что ускоряет создание точных сопоставлений.
 - **Расширенный контекст для AI через MCP**: сопоставленные компоненты дают [серверу Figma MCP](https://developers.figma.com/docs/figma-mcp-server/) более богатый контекст. Когда AI-агенты работают с вашими макетами, они получают прямые ссылки на фактическую реализацию в коде.
 - **Пользовательские инструкции для LLM**: для каждого сопоставленного компонента можно добавить инструкции через функцию «Add instructions for MCP». Эти промпты помогают LLM генерировать код, соответствующий паттернам и лучшим практикам вашей команды.
 
-### Подключение файла библиотеки {#podklyuchenie-fayla-biblioteki}
+### Подключение аккаунта или организации GitHub {#podklyuchenie-fayla-biblioteki}
 
 !!! note "Примечание"
 
-    Вы должны быть владельцем файла, который подключаете к GitHub, или администратором организации.
+    Чтобы подключить файл к GitHub, вы должны быть владельцем файла. На планах Organization и Enterprise файлы также могут подключать администраторы организации. GitHub Enterprise Server не поддерживается.
 
 1.  Откройте **Code Connect UI** в файле библиотеки Figma.
 2.  Нажмите значок **Параметры**.
-3.  Выберите **Connect to GitHub** (Подключить к GitHub). Войдите в учётную запись GitHub с доступом к нужному репозиторию.
-4.  По запросу предоставьте доступ к:
-    - **Всем репозиториям** в вашей учётной записи.
-    - **Конкретным репозиториям**, в которых находятся компоненты вашей дизайн-системы.
-
-### Авторизация доступа {#avtorizatsiya-dostupa}
-
-Следующий шаг зависит от вашей роли в организации GitHub, для которой вы запрашиваете авторизацию:
-
-- **Если у вас есть права администратора**
-    1.  Выберите **Install and Authorize** (Установить и авторизовать), чтобы предоставить Figma доступ.
-    2.  Подтвердите, к каким репозиториям Figma может обращаться.
-
-- **Если прав администратора нет**
-    1.  Выберите **Request access** (Запросить доступ).
-    2.  Будет отправлен запрос администратору организации; он должен одобрить доступ, прежде чем вы сможете продолжить.
+3.  Выберите **Connect to GitHub** (Подключить к GitHub) и завершите подключение аккаунта GitHub по шагам из справки [Manage the Figma GitHub app for a team or organization](https://help.figma.com/hc/en-us/articles/37516294384919). Нужно подключить тот аккаунт или ту организацию GitHub, у которых есть доступ к репозиторию, который вы хотите связать с файлом библиотеки.
 
 !!! info "Информация"
 
     Обзор запрашиваемых разрешений при авторизации через GitHub см. в [**Обзор разрешений приложения GitHub →**](https://developers.figma.com/docs/code-connect/github-permissions/)
 
-### Подключение к репозиторию {#podklyuchenie-k-repozitoriyu}
+### Подключение репозиториев к файлу библиотеки {#podklyuchenie-k-repozitoriyu}
 
-1.  После завершения авторизации выберите **один репозиторий**, который нужно подключить к файлу библиотеки Figma. К одному файлу библиотеки можно подключить только один репозиторий.
-2.  Укажите **каталоги**, в которых находятся UI-компоненты.
-3.  После этого эти каталоги станут доступны в Code Connect.
+После завершения авторизации выберите репозиторий, который нужно подключить к файлу библиотеки Figma. Чтобы добавить ещё один репозиторий, нажмите **+** над списком репозиториев.
+
+!!! note "Примечание"
+
+    На плане Professional к активной библиотеке можно подключить несколько репозиториев, если все они используют один и тот же фреймворк.
+
+После подключения репозиториев к файлу библиотеки выполните шаги из раздела [Начало работы с Code Connect UI](#getting-started-with-code-connect-ui), чтобы сопоставить компоненты библиотеки с компонентами кода в репозиториях.
 
 ---
 
@@ -262,9 +257,9 @@ Code Connect предлагает два способа связать диза�
 
 ### Обзор {#obzor}
 
-**Code Connect CLI** ориентирован на разработчиков и запускается локально в репозитории. Он позволяет сопоставлять свойства, генерировать динамические примеры кода и публиковать связи в Figma из терминала. Интеграции с React и Web Components, а также поддержка документации Code Connect на JavaScript сочетают глубину для популярных фреймворков с гибкостью для любого языка. CLI подходит командам разработки, которым нужны точность и контроль.
+**Code Connect CLI** ориентирован на разработчиков и запускается локально в репозитории. Он позволяет сопоставлять свойства, генерировать динамические примеры кода и публиковать связи в Figma из терминала. Встроенные парсеры для React, Web Components, SwiftUI и Jetpack Compose, а также поддержка документации Code Connect на JavaScript сочетают глубину для популярных фреймворков с гибкостью для любого языка. CLI подходит командам разработки, которым нужны точность и контроль.
 
-**Code Connect UI** ориентирован на доступность и совместную работу. Он работает целиком в Figma, поэтому сопоставления можно создавать непосредственно в файлах дизайна или библиотеках без установки дополнительных инструментов. При подключении к репозиторию GitHub UI получает пути и имена компонентов из кодовой базы и связывает их с дизайн-компонентами. Путь и имя компонента можно также указать вручную, без подключения репозитория. Code Connect UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React и Vue). Сопоставление свойств и динамические примеры пока недоступны, зато подход не привязан к языку, прост в настройке и хорошо масштабируется для команд дизайна и разработки.
+**Code Connect UI** ориентирован на доступность и совместную работу. Он работает целиком в Figma, поэтому сопоставления можно создавать непосредственно в файлах дизайна или библиотеках без установки дополнительных инструментов. При подключении к репозиторию GitHub UI получает пути и имена компонентов из кодовой базы и связывает их с дизайн-компонентами. Путь и имя компонента можно также указать вручную, без подключения репозитория. Code Connect UI поддерживает связи «один ко многим»: один дизайн-компонент можно сопоставить с несколькими реализациями на разных фреймворках и языках (например, React, SwiftUI, Jetpack Compose и Vue). Сопоставление свойств и динамические примеры пока недоступны, зато подход не привязан к языку, прост в настройке и хорошо масштабируется для команд дизайна и разработки.
 
 ### Сравнение возможностей {#sravnenie-vozmozhnostey}
 
@@ -273,7 +268,7 @@ Code Connect предлагает два способа связать диза�
 | **Контекст MCP** | Путь к компоненту, имя компонента, сопоставление свойств и динамические примеры кода | Путь к компоненту, имя компонента, пользовательский промпт и контекст компонента из кодовой базы |
 | **Пользовательский опыт** | Локально в репозитории; публикация из терминала | Интеграция с Figma; сопоставление прямо в файлах дизайна или библиотеках; сейчас ограничено одной кодовой библиотекой |
 | **Доступ к кодовой базе** | Локально на вашей машине и в репозитории | Подключение к репозиторию через Figma |
-| **Фреймворк и язык** | Парсеры для React, Web Components; документация на JS для любого языка | Достаточно пути к коду и имени компонента; не привязан к языку; связи «один ко многим» между фреймворками |
+| **Фреймворк и язык** | Парсеры для React, Web Components, SwiftUI и Jetpack Compose; документация на JS для любого языка | Достаточно пути к коду и имени компонента; не привязан к языку; связи «один ко многим» между фреймворками |
 | **Фрагменты кода** | Показывает фрагменты кода дизайн-системы на панели Inspect. | Показывает путь к файлу и имя компонента (если они указаны); поддерживает предпросмотр фрагментов, сгенерированных AI. |
 
 ---
@@ -305,6 +300,7 @@ Code Connect предлагает два способа связать диза�
 
 - Установить [Node.js 18 или новее](https://nodejs.org/en/download/package-manager)
 - [Сгенерировать персональный токен доступа](https://help.figma.com/hc/en-us/articles/8085703771159-Manage-personal-access-tokens) с областью Code Connect **Write** и областью File content **Read**.
+- Тарифное место Dev или Full на плане Professional, Organization или Enterprise. На плане Professional можно иметь одну активную библиотеку и один активный фреймворк.
 
 #### Установка инструмента командной строки Code Connect {#install-the-code-connect-command-line-tool}
 
@@ -600,6 +596,71 @@ Code Connect определяет тип проекта по корневой д
         "defaultBranch": "release"
     }
 }
+```
+
+#### `apiUrl` {#apiurl}
+
+`apiUrl` позволяет указать для Code Connect базовый URL API Figma, отличный от значения по умолчанию `https://api.figma.com/v1`. Задайте его, если вы работаете в среде Figma со своим API-хостом, например в Figma for Government.
+
+Значение полностью заменяет базовый URL по умолчанию, включая сегмент пути `/v1`. Code Connect добавляет собственные пути эндпоинтов к тому URL, который вы указали.
+
+```json
+{
+    "codeConnect": {
+        "apiUrl": "https://api.figma-gov.com/v1"
+    }
+}
+```
+
+Тот же адрес можно задать для одной команды флагом `--api-url`. Он имеет приоритет над файлом конфигурации:
+
+```shell
+npx figma connect publish --api-url https://api.figma-gov.com/v1
+```
+
+!!! note "Примечание"
+
+    Figma for Government поддерживает Code Connect CLI. [Code Connect UI](#getting-started-with-code-connect-ui) в Figma for Government недоступен. Полный состав возможностей см. в справке [Figma for Government](https://help.figma.com/hc/en-us/articles/22932461365015-Figma-for-Government).
+
+### Несколько фреймворков или языков {#multiple-frameworks-or-languages}
+
+!!! note "Примечание"
+
+    На плане Professional одновременно может быть активен только один фреймворк. Его задаёт первая публикация Code Connect вашей команды, а администратор команды может изменить его в Admin → Settings → Resources → Code Connect. Связи предыдущего фреймворка сохраняются, но в Dev Mode и Code Connect UI у них появляется значок Deactivated, и сервер Figma MCP их не возвращает. На планах Organization и Enterprise может быть несколько активных фреймворков.
+
+Чтобы опубликовать несколько реализаций кода для одного компонента Figma, создайте отдельный файл шаблона для каждого фреймворка и используйте в каждом файле один и тот же комментарий `// url=...`. Для каждого фреймворка нужен свой файл конфигурации с уникальным `label`, подходящим `language` и glob `include`, который выбирает только шаблоны этого фреймворка.
+
+Разложите файлы так, чтобы каждый набор шаблонов можно было выбрать через `include`. Это можно сделать папками, например `/react` или `/web-components`, либо префиксом имени, например `react-*.figma.ts`.
+
+`figma.react.config.json`
+
+```json
+{
+    "codeConnect": {
+        "include": ["src/code-connect/react/**/*.figma.ts"],
+        "label": "React",
+        "language": "jsx"
+    }
+}
+```
+
+`figma.web-components.config.json`
+
+```json
+{
+    "codeConnect": {
+        "include": ["src/code-connect/web-components/**/*.figma.ts"],
+        "label": "Web Components",
+        "language": "html"
+    }
+}
+```
+
+Публикуйте каждый набор отдельно:
+
+```shell
+npx figma connect publish --config figma.react.config.json
+npx figma connect publish --config figma.web-components.config.json
 ```
 
 ### Конфигурация проекта для React {#konfiguratsiya-proekta-dlya-react}
@@ -1990,7 +2051,7 @@ npx figma connect unpublish --config <your figma.config.json path>
 
 - Claude Code с установленным плагином Figma
 - Компонент Figma, опубликованный в библиотеке команды
-- Тарифный план Figma Organization или Enterprise
+- Тарифный план Figma Professional, Organization или Enterprise
 
 #### Использование {#ispolzovanie}
 
@@ -3533,6 +3594,454 @@ figma.connect("my-button-url, {
 <ds-icon iconId="icon-heart" />
 ```
 
+## Подключение компонентов SwiftUI {#connecting-swiftui-components}
+
+!!! warning "Предупреждение"
+
+    **Парсеры, специфичные для фреймворков, больше не будут получать обновления и поддержку. Файлы шаблонов теперь единственный активно поддерживаемый способ использования Code Connect.**
+
+    Подробнее и инструкции по миграции Code Connect на основе парсеров см. в [руководстве по миграции](#migrating-from-parsers-to-template-files).
+
+Это руководство поможет связать компоненты SwiftUI с компонентами Figma с помощью Code Connect. Сначала описана базовая настройка, чтобы первые фрагменты кода появились в Dev Mode, затем сопоставление свойств и вариантов.
+
+### Требования {#trebovaniya-swiftui}
+
+Перед использованием Code Connect со SwiftUI добавьте Code Connect как зависимость в `Package.swift` — и для самого проекта, и для нужных целей:
+
+```swift
+let package = Package(
+    name: "ExampleProject",
+    platforms: [...],
+    products: [...],
+    dependencies: [
+        .package(url: "https://github.com/figma/code-connect", from: "1.0.0"),
+    ],
+    targets: [
+      .target(
+         name: "ExampleTarget",
+         dependencies: [
+               .product(name: "Figma", package: "code-connect")
+         ]
+      )
+    ]
+)
+```
+
+### Динамические фрагменты кода {#dinamicheskie-fragmenty-koda-swiftui}
+
+Если вы прошли раздел «Начало работы с Code Connect», при проверке экземпляров компонента в Dev Mode уже должен быть виден подключённый фрагмент кода. Однако этот фрагмент ещё не отражает дизайн целиком.
+
+Чтобы подключённый код точно соответствовал дизайну, нужно использовать сопоставление свойств. Оно связывает конкретные свойства дизайна со свойствами в коде. В большинстве случаев свойства дизайна и кода не совпадают один к одному, поэтому сопоставление нужно настроить вручную, чтобы в Dev Mode показывался правильный код.
+
+Ниже простой пример кнопки со свойствами label, disabled и type.
+
+```swift
+import Figma
+
+struct Button_connection : FigmaConnect {
+   let component = Button.self
+   let figmaNodeUrl: String = "https://..."
+
+   @FigmaString("Text Content")
+   var label: String = "Submit"
+
+   @FigmaBoolean("Disabled")
+   var disabled: Bool = false
+
+   @FigmaEnum(
+      "Variant",
+      mapping: [
+          "Primary": ButtonVariant.primary,
+          "Secondary": ButtonVariant.secondary,
+          "Destructive": ButtonVariant.danger
+      ]
+  )
+  var type: ButtonType = .primary
+
+   var body: some View {
+      Button(type: self.type, disabled: self.disabled, label: {
+          Text(self.label)
+      })
+   }
+}
+```
+
+`@FigmaString` напрямую сопоставляет строки. `@FigmaBoolean` сопоставляет логические значения. Варианты в Figma можно сопоставить через `@FigmaEnum`. Для вложенных экземпляров используйте `@FigmaInstance`.
+
+```swift
+@FigmaString("A string") var label: String
+
+@FigmaBoolean("A boolean") var hasLabel: Bool
+
+@FigmaInstance("An instance") var icon: Icon
+
+@FigmaEnum(
+   "An enum",
+   mapping: [
+      "Primary": .primary,
+      "Secondary": .secondary
+   ]) var variant: ButtonVariant
+```
+
+Для более сложного сопоставления, когда свойства в Figma и в коде не совпадают один к одному, Code Connect позволяет задать собственное сопоставление. Например, логическое значение из Figma можно превратить в показ иконки или разделителя.
+
+```swift
+@FigmaBoolean(
+   "has icon",
+   mapping: [
+      true: Icon(),
+      false: Spacer()
+   ]) var accessory: some View
+```
+
+Или установить логическое значение в `true`, когда в Figma выбран конкретный вариант перечисления.
+
+```swift
+@FigmaEnum("Type", mapping: [ "Disabled": true ]) var isDisabled: Bool
+```
+
+#### Скрытие значений по умолчанию {#skrytie-znacheniy-po-umolchaniyu}
+
+Для некоторых сопоставленных свойств их можно скрывать, если показано значение по умолчанию. Например, модификатор `.disabled(true)` можно показывать, если у компонента логическое свойство `Disabled = True`, и ничего не показывать в остальных случаях. Для этого у `@FigmaEnum` или `@FigmaBoolean` есть параметр `hideDefault`.
+
+```swift
+   @FigmaBoolean("Disabled", hideDefault: true)
+   var disabled: Bool = false
+
+   var body: some View {
+       MyView()
+           .disabled(self.disabled)
+   }
+```
+
+Если у компонента в Figma `Disabled = True`, итоговый код будет таким:
+
+```swift
+MyView()
+   .disabled(true)
+```
+
+Если `Disabled = false`, итоговый код будет просто `MyView()`.
+
+### Дочерние экземпляры {#dochernie-ekzemplyary-swiftui}
+
+`@FigmaInstance` сопоставляет дочерние экземпляры, которые в Figma являются свойствами замены экземпляра. Часто у компонентов Figma есть дочерние экземпляры, не привязанные к такому свойству. Фрагменты кода для этих вложенных экземпляров можно отрисовать через обёртку свойства `@FigmaChildren`. Этот помощник принимает имя слоя экземпляра, а не имя свойства Figma. Вложенный экземпляр тоже нужно подключить отдельно.
+
+```swift
+@FigmaChildren(layers: ["Header", "Row"])
+var contents = AnyView? = nil
+
+var body: some View {
+    VStack {
+        self.contents
+    }
+}
+```
+
+### Сопоставление вариантов {#sopostavlenie-variantov-swiftui}
+
+Иногда один компонент в Figma представлен несколькими компонентами в коде. Например, в дизайн-системе Figma может быть одна кнопка `Button` со свойством type, которое переключает варианты primary, secondary и danger. В коде это могут быть три разных компонента: `PrimaryButton`, `SecondaryButton` и `DangerButton`.
+
+Чтобы описать такое поведение в Code Connect, используются сопоставления вариантов. Они позволяют задать совершенно разные примеры кода для разных вариантов одного компонента Figma.
+
+```swift
+struct PrimaryButton_connection : FigmaConnect {
+  let component = PrimaryButton.self
+  let variant = ["Type": "Primary"]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      PrimaryButton(title: "Text")
+   }
+}
+
+struct SecondaryButton_connection : FigmaConnect {
+  let component = SecondaryButton.self
+  let variant = ["Type": "Secondary"]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      SecondaryButton(title: "Text")
+   }
+}
+
+struct DangerButton_connection : FigmaConnect {
+  let component = DangerButton.self
+  let variant = ["Type": "Danger"]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      DangerButton(title: "Text")
+   }
+}
+```
+
+В сложных случаях компонент кода можно сопоставить с комбинацией вариантов в Figma.
+
+```swift
+// Default case
+struct Button_connection : FigmaConnect {
+  let component = Button.self
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      Button(title: "Text")
+   }
+}
+
+struct DangerButton_connection : FigmaConnect {
+  let component = DangerButton.self
+  let variant = ["Type": "Danger", "Disabled": false]
+  let figmaNodeUrl: String = "https://..."
+
+   var body: some View {
+      DangerButton(title: "Text")
+   }
+}
+```
+
+### Условное применение модификаторов {#uslovnoe-primenenie-modifikatorov}
+
+Некоторые свойства в Figma соответствуют модификаторам, а не параметру функции. Для таких случаев есть помощник `figmaApply`. Например:
+
+```swift
+struct MyComponent_doc: FigmaConnect {
+   ...
+   @FigmaEnum("Type", mapping: ["Primary": true])
+   var isPrimary: Bool = false
+
+   var body: some View {
+        MyComponent()
+            .figmaApply(isPrimary) {
+                $0.tint(.blue)
+            } elseApply {
+                $0.backgroundColor(.clear)
+            }
+   }
+}
+```
+
+В примере выше, если в Figma значение `State = Primary`, код будет таким:
+
+```swift
+MyComponent()
+   .tint(.blue)
+```
+
+Иначе:
+
+```swift
+MyComponent()
+   .backgroundColor(.clear)
+```
+
+Параметр `elseApply` можно опустить, чтобы ничего не показывать.
+
+### Предпросмотр в Xcode {#predprosmotr-v-xcode}
+
+Code Connect интегрируется с предпросмотром Xcode, поэтому не нужно писать несколько примеров использования компонента. Структуру подключения можно использовать как сам предпросмотр:
+
+```swift
+struct Button : View { ... }
+
+struct Button_connection : FigmaConnect { ... }
+
+#Preview { Button_connection() }
+```
+
+## Подключение компонентов Jetpack Compose {#connecting-jetpack-compose-components}
+
+!!! warning "Предупреждение"
+
+    **Парсеры, специфичные для фреймворков, больше не будут получать обновления и поддержку. Файлы шаблонов теперь единственный активно поддерживаемый способ использования Code Connect.**
+
+    Подробнее и инструкции по миграции Code Connect на основе парсеров см. в [руководстве по миграции](#migrating-from-parsers-to-template-files).
+
+Это руководство поможет связать компоненты Jetpack Compose с компонентами Figma с помощью Code Connect. Сначала описана базовая настройка, чтобы показать первый подключённый компонент, затем сопоставление свойств и вариантов.
+
+### Требования {#trebovaniya-compose}
+
+- плагин `com.figma.code.connect`: v1.2.9
+- `code-connect-lib`: v1.1.3
+- Kotlin: v2.2.10
+
+Перед использованием Code Connect с Jetpack Compose обновите `build.gradle.kts` и добавьте плагин и библиотеку Code Connect:
+
+```kotlin
+plugins {
+    ...,
+    id("com.figma.code.connect") version "1.+"
+}
+...
+dependencies {
+    ...,
+    implementation("com.figma.code.connect:code-connect-lib:1.+")
+}
+```
+
+### Динамические фрагменты кода {#dinamicheskie-fragmenty-koda-compose}
+
+Если вы прошли раздел «Начало работы с Code Connect», при проверке экземпляров компонента в Dev Mode уже должен быть виден подключённый фрагмент кода. Однако этот фрагмент ещё не отражает дизайн целиком.
+
+Чтобы подключённый код точно соответствовал дизайну, нужно использовать сопоставление свойств. Оно связывает конкретные свойства дизайна со свойствами в коде. В большинстве случаев свойства дизайна и кода совпадают не полностью, поэтому сопоставление нужно настроить вручную, чтобы в Dev Mode показывался правильный код.
+
+Ниже простой пример кнопки со свойствами label, disabled и type.
+
+```kotlin
+package com.your.app.directory
+
+import androidx.compose.runtime.Composable
+import com.figma.code.connect.Figma
+import com.figma.code.connect.FigmaConnect
+import com.figma.code.connect.FigmaProperty
+import com.figma.code.connect.FigmaType
+import com.figma.code.connect.FigmaVariant
+
+@FigmaConnect(url="http://figma.com/component1")
+class ButtonDoc {
+
+    @FigmaProperty(FigmaType.Text, "Text Content")
+    val label = "Click me txt"
+
+    @FigmaProperty(FigmaType.Boolean, "Disabled")
+    val disabled = false
+
+    @FigmaProperty(FigmaType.Enum, "Variant")
+    val type: ButtonType = Figma.mapping(
+        "Primary" to ButtonType.Primary,
+        "Secondary" to ButtonType.Secondary
+    )
+
+    @Composable
+    fun Component2() {
+        ButtonComponent(
+            type = type,
+            label = label,
+            disabled = disabled
+        )
+    }
+}
+```
+
+`@FigmaProperty` сопоставляет типы свойств в Figma. Первый параметр аннотации принимает `FigmaType`, который соответствует разным типам свойств компонента Figma.
+
+`FigmaType.Text` сопоставляет текстовые свойства. `FigmaType.Boolean` сопоставляет логические значения. Для вложенных экземпляров используйте `FigmaType.Instance`.
+
+Варианты в Figma можно сопоставить через `FigmaType.Enum` и помощник `Figma.mapping`. `Figma.mapping` принимает список пар: первый элемент — значение в Figma, второй — то, что должно появиться в коде.
+
+```kotlin
+@FigmaProperty(FigmaType.Text, "Text Content")
+val label: String = "Click me txt"
+
+@FigmaProperty(FigmaType.Boolean, "Disabled")
+val disabled: Boolean = false
+
+@FigmaProperty(FigmaType.Enum, "Variant")
+val type: ButtonType = Figma.mapping(
+   "Primary" to ButtonType.Primary,
+   "Secondary" to ButtonType.Secondary
+)
+
+@FigmaProperty(FigmaType.Instance, "Icon")
+val icon : @Composable () -> Unit = { IconComponent() }
+```
+
+Для более сложного сопоставления, когда свойства в Figma и в коде совпадают не полностью, Code Connect позволяет задать собственное сопоставление. Например, логическое значение из Figma можно превратить в показ иконки или разделителя.
+
+```kotlin
+@FigmaProperty(FigmaType.Boolean, "Has Icon")
+val accessory: @Composable() -> Unit = Figma.mapping(
+   true to Icon(),
+   false to Divider()
+)
+```
+
+Или установить логическое значение в `true`, когда в Figma выбран конкретный вариант перечисления.
+
+```kotlin
+@FigmaProperty(FigmaType.Enum, "Type")
+val isDisabled: Bool = Figma.mapping("Disabled" to true)
+```
+
+### Дочерние экземпляры {#dochernie-ekzemplyary-compose}
+
+`@FigmaInstance` сопоставляет дочерние экземпляры, которые в Figma являются свойствами замены экземпляра. Часто у компонентов Figma есть дочерние экземпляры, не привязанные к такому свойству. Фрагменты кода для этих вложенных экземпляров можно отрисовать через обёртку свойства `@FigmaChildren`. Этот помощник принимает имя слоя экземпляра, а не имя свойства Figma. Вложенный экземпляр тоже нужно подключить отдельно.
+
+```kotlin
+@FigmaChildren("Header", "Row")
+val contents : @Composable () -> Unit = { }
+
+@Composable
+fun ListExample() {
+    List {
+        contents
+    }
+}
+```
+
+### Сопоставление вариантов {#sopostavlenie-variantov-compose}
+
+Иногда один компонент в Figma представлен несколькими компонентами в коде. Например, в дизайн-системе Figma может быть одна кнопка `Button` со свойством type, которое переключает варианты primary, secondary и danger. В коде это могут быть три разных компонента: `PrimaryButton`, `SecondaryButton` и `DangerButton`.
+
+Чтобы описать такое поведение в Code Connect, используются сопоставления вариантов. Они позволяют задать разные примеры кода для разных вариантов одного компонента Figma.
+
+```kotlin
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Primary")
+class PrimaryButtonConnection {
+
+   @Composable
+   fun PrimaryButtonExample() {
+      PrimaryButton(title: "Text")
+   }
+}
+
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Secondary")
+class PrimaryButtonConnection {
+
+   @Composable
+   fun SecondaryButtonExample() {
+      SecondaryButton(title: "Text")
+   }
+}
+
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Danger")
+class DangerButtonConnection {
+
+   @Composable
+   fun DangerButtonExample() {
+      DangerButton(title: "Text")
+   }
+}
+```
+
+В сложных случаях компонент кода можно сопоставить с комбинацией вариантов в Figma.
+
+```kotlin
+// Default case
+@FigmaConnect("https://...")
+class ButtonConnection {
+
+   @Composable
+   fun ButtonExample() {
+      Button(title: "Text")
+   }
+}
+
+@FigmaConnect("https://...")
+@FigmaVariant("Type", "Danger")
+@FigmaVariant("Disabled", "False")
+class DangerButtonConnection {
+
+   @Composable
+   fun DangerButtonExample() {
+      DangerButton(title: "Text")
+   }
+}
+```
+
 ## Интеграция со Storybook {#integrating-with-storybook}
 
 !!! warning "Предупреждение"
@@ -3737,7 +4246,7 @@ CLI аутентифицируется с помощью токена, пере�
 
 Для CI мы рекомендуем **Plan Access Token (PLANT)** вместо Personal Access Token (PAT):
 
-- PLANT принадлежат плану (Org+) и управляются администраторами, поэтому продолжают работать, даже если создавший их сотрудник покидает команду.
+- PLANT принадлежат плану (Org+) и управляются администраторами, поэтому продолжают работать, даже если создавший их сотрудник покидает команду. На плане Professional используйте персональный токен доступа. Персональные токены принадлежат создавшему их человеку, поэтому замените токен в настройках CI, если этот человек покидает команду или срок действия токена истёк.
 - Для PLANT можно задать срок действия до одного года и обновить их до истечения срока. Это снижает частоту ротации по сравнению с PAT, максимальный срок действия которых составляет 90 дней.
 - PLANT для Figma CLI используют фиксированный набор областей доступа Figma CLI, а не наследуют права пользователя. Это ограничивает учётные данные поддерживаемыми рабочими процессами CLI и ресурсами в рамках плана.
 

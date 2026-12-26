@@ -16,6 +16,10 @@ slug: errore
 
 <!-- more -->
 
+!!! info "обновление от 26 декабря 2026"
+
+    В источнике появились разделы про AI-агентов, замену `try/finally` на `using` и `DisposableStack`, а также линтинг через lintcn и правило `no-unhandled-error`. В сравнении с Effect добавлено, что очистка ресурсов в errore делается через `using` и `DisposableStack.defer()`. neverthrow теперь описан как требующий отдельного плагина, без ссылки на конкретный eslint-плагин.
+
 ```ts
 const user = await getUser(id);
 if (user instanceof NotFoundError) {
@@ -88,6 +92,23 @@ fmt.Println(user.Name)  // Компилируется без проблем. П�
 // TypeScript + errore: забыть нельзя
 const user = await fetchUser(id);
 console.log(user.name); // Не скомпилируется, пока не обработаете ошибку.
+```
+
+## AI-агенты
+
+errore хорошо подходит AI-агентам, которые пишут код. Когда агент пишет код с `try-catch`, ошибки невидимы: агент может забыть блок `catch`, проглотить исключение или пропустить путь ошибки целиком. С errore **компилятор этого не позволит**. Каждая ошибка есть в типе возврата. Агент должен обработать её через `instanceof`, прежде чем сможет обратиться к значению. Необработанные ошибки становятся ошибками компиляции, а не сюрпризами во время выполнения, которые обнаруживаются в продакшене.
+
+Установите файл навыка:
+
+```bash
+npx skills add remorses/errore
+```
+
+Затем добавьте это в `AGENTS.md`:
+
+```text
+This codebase uses the errore.org convention.
+ALWAYS read the errore skill before editing any code.
 ```
 
 **Ошибки и null вместе.** `?.` и `??` работают естественно:
@@ -286,6 +307,62 @@ function createUser(input: unknown): ValidationError | User {
 }
 ```
 
+## try/finally → using
+
+У `try/finally` есть структурная проблема: **каждый ресурс добавляет уровень вложенности**. Два ресурса — два уровня отступа. Три — три. Бизнес-логика с каждым новым ресурсом уходит глубже, а код очистки разнесён по нескольким блокам `finally` далеко от места, где ресурс был получен.
+
+`await using` + `DisposableStack` это исправляет. Каждый ресурс — один вызов `cleanup.defer()` прямо рядом с местом создания. Функция остаётся плоской: отступ одинаковый и для одного ресурса, и для десяти. Очистка выполняется автоматически в обратном порядке при выходе из области видимости на любом пути: обычный return, ранний return с ошибкой или исключение.
+
+```ts
+async function importData(url: string, dbUrl: string) {
+    const db = await connectDb(dbUrl);
+    try {
+        const tmpFile = await createTempFile();
+        try {
+            const response = await fetch(url);
+            const data = await response.text();
+            await tmpFile.write(data);
+            await db.import(tmpFile.path);
+            return { rows: await db.count() };
+        } finally {
+            await tmpFile.delete();
+        }
+    } finally {
+        await db.close();
+    }
+}
+```
+
+```ts
+async function importData(
+    url: string,
+    dbUrl: string,
+): Promise<ImportError | { rows: number }> {
+    await using cleanup = new errore.AsyncDisposableStack();
+
+    const db = await connectDb(dbUrl).catch(
+        (e) => new ImportError({ reason: 'db connect', cause: e }),
+    );
+    if (db instanceof Error) return db;
+    cleanup.defer(() => db.close());
+
+    const tmpFile = await createTempFile();
+    cleanup.defer(() => tmpFile.delete());
+
+    const response = await fetch(url).catch(
+        (e) => new ImportError({ reason: 'fetch', cause: e }),
+    );
+    if (response instanceof Error) return response;
+
+    await tmpFile.write(await response.text());
+    await db.import(tmpFile.path);
+    return { rows: await db.count() };
+    // cleanup: tmpFile.delete() → db.close()
+}
+```
+
+errore поставляет полифиллы `DisposableStack` и `AsyncDisposableStack`, которые работают в любом рантайме. Используйте их с ключевыми словами TypeScript `using` / `await using` — нативная поддержка `DisposableStack` не нужна.
+
 ## Сравнение с neverthrow / better-result
 
 Эти библиотеки заворачивают значения в контейнер `Result<T, E>`. Вы создаёте результат через `ok()` и `err()`, а затем распаковываете через `.value` и `.error`:
@@ -323,7 +400,7 @@ console.log(user.name); // это уже сам пользователь
 
 **Ключевая идея:** `T | Error` уже кодирует успех/ошибку. Сужение типов в TypeScript делает всё остальное. Обёртка не нужна.
 
-neverthrow требует [eslint-плагин](https://github.com/mdbetancourt/eslint-plugin-neverthrow), чтобы ловить необработанные результаты. С errore сам TypeScript не позволит использовать значение, пока ошибка не проверена.
+neverthrow требует отдельный плагин, чтобы ловить необработанные результаты. С errore сам TypeScript не позволит использовать значение, пока ошибка не проверена.
 
 ## Сравнение с Effect.ts
 
@@ -351,7 +428,7 @@ if (posts instanceof Error) return [];
 return posts.filter((p) => p.published);
 ```
 
-**Используйте Effect**, когда нужны DI, структурированная конкурентность и полноценный FP-подход. **Используйте errore**, когда нужна только типобезопасная обработка ошибок без переписывания кодовой базы.
+**Используйте Effect**, когда нужны DI, структурированная конкурентность и полноценный FP-подход. **Используйте errore**, когда нужна только типобезопасная обработка ошибок без переписывания кодовой базы. Для очистки ресурсов Effect использует `Scope` + `acquireRelease` + `addFinalizer`. errore использует нативные `using` + `DisposableStack.defer()` — та же гарантия, без фреймворка.
 
 ## Философия нулевых зависимостей
 
@@ -397,5 +474,45 @@ export function parse(input: string): AST | ParseError;
 ```
 
 Ваша библиотека остаётся лёгкой. Пользователи получают типобезопасные ошибки без внедрения навязчивой обёртки.
+
+## Линтинг: закрываем последний пробел
+
+TypeScript ловит необработанные ошибки, когда вы обращаетесь к свойствам union-типа, но один случай он поймать не может: **отброшенные возвращаемые значения**. Если вызвать функцию, которая возвращает `Error | T`, и никуда не присвоить результат, TypeScript не пожалуется.
+
+[lintcn](https://github.com/remorses/lintcn) — это [shadcn](https://ui.shadcn.com/) для **типизированных** правил линтинга TypeScript. Правила добавляются по URL, исходники остаются у вас (Go-файлы в `.lintcn/`), и их можно свободно менять. Правила используют **проверку типов** TypeScript: они видят разрешённые типы, а не только синтаксис, поэтому ловят то, что синтаксические линтеры не видят.
+
+В lintcn есть правило `no-unhandled-error`, сделанное под соглашение errore. Оно помечает любое выражение-оператор, у которого тип возврата включает `Error`, а результат отброшен:
+
+```bash
+npm install -D lintcn
+npx lintcn add https://github.com/remorses/lintcn/tree/main/.lintcn/no_unhandled_error
+npx lintcn lint
+```
+
+Что помечается:
+
+```ts
+declare function getUser(id: string): Error | User;
+
+getUser('123'); // ошибка: значение с типом Error не обработано
+await fetchData('/api'); // ошибка: Promise<Error | Data> разрешён, но не проверен
+```
+
+Что **не** помечается:
+
+```ts
+// Присвоено — вы это проверите
+const user = getUser('123');
+if (user instanceof Error) return user;
+
+// Явно отброшено через void
+void getUser('123');
+
+// Возврат void/undefined — обрабатывать нечего
+console.log('hello');
+arr.push(1);
+```
+
+Поскольку правило использует проверку типов, оно помечает только вызовы, которые возвращают union с `Error`. Ложных срабатываний на функциях с возвратом `void`, например `console.log`, нет. Вместе с сужением через `instanceof` это даёт полную защиту: каждую ошибку нужно либо обработать, либо явно отбросить через `void`.
 
 <small>Источник: <https://errore.org/></small>
