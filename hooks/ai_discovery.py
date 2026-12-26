@@ -358,13 +358,13 @@ def _apply_page_meta(page) -> None:
 
     if page_url in ("",):
         page.meta["description"] = (
-            "Фулстек-разработчик с 20-летним стажем, специализация на экосистеме React. "
+            "Software Engineer с 20-летним стажем, специализация на экосистеме React. "
             "Блог, документация, менторство, ссылки на GitHub и LinkedIn, резюме."
         )
     elif page_url == "cv/":
         page.meta["title"] = "Резюме"
         page.meta["description"] = (
-            "Резюме Юрия Бондаренко: fullstack-разработчик, React и TypeScript, "
+            "Резюме Юрия Бондаренко: Software Engineer, React и TypeScript, "
             "опыт в Lesta Games и Wargaming."
         )
     elif page_no and not category:
@@ -499,7 +499,7 @@ def _person_node() -> dict[str, Any]:
         "name": PERSON_NAME,
         "url": SITE_URL,
         "email": EMAIL,
-        "jobTitle": "Fullstack-разработчик",
+        "jobTitle": "Software Engineer",
         "sameAs": SAME_AS,
     }
 
@@ -701,7 +701,7 @@ def _write_llms(site_dir: Path, pages: list[dict[str, Any]], posts: list[dict[st
     lines = [
         f"# {PERSON_NAME}",
         "",
-        "> Фулстек-разработчик с 20-летним стажем, специализация на экосистеме React. "
+        "> Software Engineer с 20-летним стажем, специализация на экосистеме React. "
         "На сайте — резюме и переводы материалов о веб-разработке.",
         "",
         "Сайт открыт для поисковых и обучающих обходчиков. "
