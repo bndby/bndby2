@@ -1,6 +1,6 @@
 ---
 title: Резюме
-description: Резюме Юрия Бондаренко, fullstack-разработчика. React и TypeScript, опыт в Lesta Games и Wargaming.
+description: Резюме Юрия Бондаренко, Software Engineer. React и TypeScript, опыт в Lesta Games и Wargaming.
 hide:
     - navigation
     - footer
@@ -8,9 +8,9 @@ hide:
 
 # Юрий Бондаренко {#resume}
 
-Резюме fullstack-разработчика
+Резюме Software Engineer
 
-**Fullstack-разработчик** (Javascript/Typescript)
+**Software Engineer** (Javascript/Typescript)
 
 Контактная информация:
 
@@ -19,7 +19,7 @@ hide:
 - LinkedIn: [linkedin.com/in/bndby](https://linkedin.com/in/bndby)
 - GitHub: [github.com/bndby](https://github.com/bndby)
 
-Fullstack-разработчик с 20+ годами в веб-разработке. Основная специализация: React/TypeScript, высоконагруженные UI, производительность и кроссплатформенные интерфейсы. Последние годы работаю в игровой индустрии (Lesta Games, Wargaming).
+Software Engineer с 20+ годами в веб-разработке. Основная специализация: React/TypeScript, высоконагруженные UI, производительность и кроссплатформенные интерфейсы. Последние годы работаю в игровой индустрии (Lesta Games, Wargaming).
 
 ## Профессиональный опыт {#experience}
 
@@ -28,7 +28,7 @@ Fullstack-разработчик с 20+ годами в веб-разработ�
 <script type="module" src="./game-frame.js"></script>
 <auto-tanks size="220"></auto-tanks><script type="module" src="./auto-tanks.js"></script>
 
-_Senior Frontend разработчик_
+_Software Engineer_
 
 - Разработка и поддержка UI для игры "Мир танков" (React, TypeScript, Coherent Gameface)
 - Реализация новых продуктовых функций в связке с backend и дизайном
@@ -40,7 +40,7 @@ _Senior Frontend разработчик_
 
 <auto-tetris size="220"></auto-tetris><script type="module" src="./auto-tetris.js"></script>
 
-_Senior Frontend разработчик_
+_Software Engineer_
 
 - Разработка адаптивных интерфейсов для World of Tanks (React, Vue, Coherent Gameface)
 - Создание кроссплатформенных UI-компонентов для интеграции с игровым клиентом
@@ -52,7 +52,7 @@ _Senior Frontend разработчик_
 
 <auto-arkanoid size="220"></auto-arkanoid><script type="module" src="./auto-arkanoid.js"></script>
 
-_Full-Stack разработчик_
+_Software Engineer_
 
 - Ведение frontend-направления (Angular, React, TypeScript)
 - Реализация клиентских веб-проектов, включая e-commerce и гос-сегмент
@@ -64,7 +64,7 @@ _Full-Stack разработчик_
 
 <auto-invaders size="220"></auto-invaders><script type="module" src="./auto-invaders.js"></script>
 
-- Fullstack-разработка и поддержка корпоративных сайтов и сервисов
+- Разработка и поддержка корпоративных сайтов и сервисов
 - Работа с крупными клиентами, legacy-системами и production-нагрузкой
 - Участие во всех этапах: от верстки и UI до backend-интеграций
 
