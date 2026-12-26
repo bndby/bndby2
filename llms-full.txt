@@ -50,14 +50,6 @@ Software Engineer с 20-летним стажем в веб-разработке
 
     [:octicons-arrow-right-24: Android](https://play.google.com/store/apps/details?id=by.bnd.kubiki)<br /> [:octicons-arrow-right-24: PWA](https://kubiki.pages.dev/)<br /> [:octicons-arrow-right-24: Github](https://github.com/bndby/kubiki)
 
-- :material-duck:{ .lg .middle } **Duckov.ru**
-
-    ***
-
-    Русскоязычная база знаний по игре Escape from Duckov
-
-    [:octicons-arrow-right-24: Сайт](https://duckov.ru/)<br /> [:material-youtube: Youtube](https://www.youtube.com/@EscapeFromDuckov)<br /> [:simple-telegram: Tg канал](https://t.me/duckov_ru)
-
 - :fontawesome-solid-mobile:{ .lg .middle } **Opennext Cloudflare PWA**
 
     ***
