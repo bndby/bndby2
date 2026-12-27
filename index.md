@@ -11,7 +11,7 @@ URL: https://bnd.by/
   <script type="module" src="./auto-tanks.js"></script>
 </div>
 
-Software Engineer с 20-летним стажем в веб-разработке, специализируюсь на экосистеме React.
+Software Engineer с 20-летним стажем разработки приложений под различные платформы: веб, мобайл и десктоп.
 
 [:fontawesome-brands-github:&nbsp;Github](https://github.com/bndby) &nbsp;&nbsp;&nbsp; [:simple-codementor:&nbsp;GetMentor](https://getmentor.dev/mentor/iuriy-bondarenko-4234) &nbsp;&nbsp;&nbsp; [:fontawesome-regular-heart:&nbsp;Boosty](https://boosty.to/bndby) &nbsp;&nbsp;&nbsp; [:fontawesome-brands-linkedin:&nbsp;Linkedin](https://www.linkedin.com/in/bndby/) &nbsp;&nbsp;&nbsp; [:octicons-arrow-right-24:&nbsp;Резюме](./cv/index.md)
 
