@@ -51,6 +51,55 @@ function actorSize(kind) {
 	}
 }
 
+// Карманы основного уровня. Координата входа одновременно служит местом возврата.
+function bonusRoom(theme, variant) {
+	const offset = variant ? 3 : 0;
+	const width = 39 + offset;
+	const coins = [];
+	const arc = (x, y, heights) => {
+		heights.forEach((rise, i) => coins.push([x + i, y - rise]));
+	};
+	const arch = [0, 1, 2, 2, 2, 1, 0];
+	const room = { theme, width, coins, pipes: [[width - 5, 2, false, true]] };
+	if (theme === 'underground') {
+		room.ceiling = 2;
+		room.rows = [
+			{ x: 10, y: 9, s: 'B??B' },
+			{ x: 21 + offset, y: 8, s: 'BB?BB' },
+		];
+		arc(5, 12, [0, 0, 0, 0]);
+		arc(9, 8, arch);
+		arc(16, 12, [0, 0, 0, 0, 0]);
+		arc(20 + offset, 7, arch);
+		arc(27 + offset, 12, variant ? arch : [0, 0, 0, 0, 0]);
+	} else if (theme === 'sky') {
+		room.platforms = [
+			{ x: 8, y: 10, w: 4 },
+			{ x: 23 + offset, y: 8, w: 5 },
+		];
+		room.lifts = [
+			{ x: 15 + offset, y: 7, w: 4, axis: 'x', range: 3, speed: 0.028 },
+		];
+		arc(5, 12, [0, 1, 2]);
+		arc(8, 9, [0, 0, 0, 0]);
+		arc(12 + offset, 6, arch);
+		arc(19 + offset, 12, [0, 0, 0, 0]);
+		arc(23 + offset, 7, [0, 1, 1, 1, 0]);
+		arc(28 + offset, 9, [0, -1, -2, -3, -3]);
+	} else {
+		room.platforms = [
+			{ x: 11, y: 10, w: 4, fill: true },
+			{ x: 24 + offset, y: 9, w: 3, fill: true },
+		];
+		arc(5, 11, [0, 1, 2, 3, 4, 5]);
+		arc(11, 5, arch);
+		arc(18, 6, [0, -1, -2, -3, -3, -2]);
+		arc(24 + offset, 7, arch);
+		arc(31 + offset, 8, [0, -1, -2]);
+	}
+	return compile(room);
+}
+
 function compile(spec) {
 	const w = spec.width;
 	const tiles = new Uint8Array(w * LEVEL_H);
@@ -209,16 +258,17 @@ function compile(spec) {
 		const size = actorSize('piranha');
 		pushEnemy({
 			kind: 'piranha',
-			x: pipe.x * TILE,
+			x: (pipe.x + 1) * TILE - size.w / 2,
 			y: pipe.top * TILE,
 			w: size.w,
-			h: size.h,
+			fullHeight: size.h,
+			h: 0,
 			dir: 1,
 			vx: 0,
 			vy: 0,
 			phase: 0,
 			top: pipe.top * TILE,
-			hideY: pipe.top * TILE + 8,
+			exposed: false,
 			speed: 0,
 			alive: true,
 		});
@@ -413,7 +463,25 @@ function compile(spec) {
 		powerups += 1;
 	}
 
+	let secret = null;
+	if (spec.secret) {
+		const { theme, x } = spec.secret;
+		const vine = theme === 'sky';
+		const pipe = pipes.find(
+			(p) => p.x === x && !p.warpTo && !p.exit && !p.piranha,
+		);
+		const y = vine ? 9 : pipe.top;
+		if (vine) set(x, y, Tile.Vine);
+		secret = {
+			x: x * TILE,
+			y: y * TILE,
+			w: vine ? TILE : 2 * TILE,
+			vine,
+			room: bonusRoom(theme, spec.world % 2),
+		};
+	}
 	return {
+		secret,
 		id: spec.id,
 		world: spec.world,
 		stage: spec.stage,
@@ -463,6 +531,7 @@ const bz = (xs) => xs.map((x) => ({ kind: 'buzzy', x, red: true }));
 const SPECS = [
 	overworld({
 		id: '1-1',
+		secret: { theme: 'underground', x: 57 },
 		world: 1,
 		stage: 1,
 		width: 212,
@@ -513,6 +582,7 @@ const SPECS = [
 	}),
 	overworld({
 		id: '1-2',
+		secret: { theme: 'underground', x: 40 },
 		world: 1,
 		stage: 2,
 		theme: 'underground',
@@ -642,6 +712,7 @@ const SPECS = [
 	},
 	overworld({
 		id: '2-1',
+		secret: { theme: 'sky', x: 34 },
 		world: 2,
 		stage: 1,
 		width: 210,
@@ -818,6 +889,7 @@ const SPECS = [
 	},
 	overworld({
 		id: '3-1',
+		secret: { theme: 'sky', x: 66 },
 		world: 3,
 		stage: 1,
 		width: 220,
@@ -1002,6 +1074,7 @@ const SPECS = [
 	},
 	overworld({
 		id: '4-1',
+		secret: { theme: 'underground', x: 96 },
 		world: 4,
 		stage: 1,
 		width: 214,
@@ -1050,6 +1123,7 @@ const SPECS = [
 	}),
 	overworld({
 		id: '4-2',
+		secret: { theme: 'underground', x: 70 },
 		world: 4,
 		stage: 2,
 		theme: 'underground',
@@ -1178,6 +1252,7 @@ const SPECS = [
 	},
 	overworld({
 		id: '5-1',
+		secret: { theme: 'sky', x: 62 },
 		world: 5,
 		stage: 1,
 		width: 210,
@@ -1222,6 +1297,7 @@ const SPECS = [
 	}),
 	overworld({
 		id: '5-2',
+		secret: { theme: 'underwater', x: 20 },
 		world: 5,
 		stage: 2,
 		width: 206,
@@ -1230,6 +1306,7 @@ const SPECS = [
 			[88, 92],
 			[140, 144],
 		],
+		pipes: [[20, 2]],
 		cannons: [
 			{ x: 28, h: 2 },
 			{ x: 58, h: 3 },
@@ -1292,6 +1369,7 @@ const SPECS = [
 			{ x: 114, y: 6, w: 4 },
 			{ x: 121, y: 10, w: 5 },
 			{ x: 129, y: 12, w: 5 },
+			{ x: 142, y: 10, w: 4 },
 			{ x: 150, y: 13, w: 34, fill: true },
 		],
 		rows: [
@@ -1351,6 +1429,7 @@ const SPECS = [
 	},
 	overworld({
 		id: '6-1',
+		secret: { theme: 'sky', x: 44 },
 		world: 6,
 		stage: 1,
 		width: 208,
@@ -1400,6 +1479,7 @@ const SPECS = [
 	}),
 	overworld({
 		id: '6-2',
+		secret: { theme: 'underwater', x: 54 },
 		world: 6,
 		stage: 2,
 		width: 200,
@@ -1409,6 +1489,7 @@ const SPECS = [
 			[152, 156],
 		],
 		pipes: [
+			[54, 2],
 			[14, 2, true],
 			[22, 3, true],
 			[30, 4, true],
@@ -1465,6 +1546,7 @@ const SPECS = [
 			{ x: 74, y: 12, w: 5 },
 			{ x: 100, y: 10, w: 5 },
 			{ x: 124, y: 12, w: 5 },
+			{ x: 147, y: 10, w: 4 },
 			{ x: 156, y: 13, w: 44, fill: true },
 		],
 		rows: [
@@ -1522,6 +1604,7 @@ const SPECS = [
 	},
 	overworld({
 		id: '7-1',
+		secret: { theme: 'underground', x: 38 },
 		world: 7,
 		stage: 1,
 		width: 214,
@@ -1532,6 +1615,7 @@ const SPECS = [
 			[170, 174],
 		],
 		pipes: [
+			[38, 2],
 			[16, 2, true],
 			[28, 3, true],
 			[60, 2, true],
@@ -1648,6 +1732,7 @@ const SPECS = [
 			{ x: 111, y: 11, w: 5, bridge: true },
 			{ x: 120, y: 12, w: 6, bridge: true },
 			{ x: 130, y: 10, w: 5, bridge: true },
+			{ x: 144, y: 11, w: 5, bridge: true },
 			{ x: 156, y: 13, w: 40, fill: true },
 		],
 		rows: [
@@ -1708,6 +1793,7 @@ const SPECS = [
 	},
 	overworld({
 		id: '8-1',
+		secret: { theme: 'underground', x: 62 },
 		world: 8,
 		stage: 1,
 		width: 224,
@@ -1720,6 +1806,7 @@ const SPECS = [
 			[186, 190],
 		],
 		pipes: [
+			[62, 2],
 			[18, 3, true],
 			[48, 2, true],
 			[88, 4, true],
@@ -1764,6 +1851,7 @@ const SPECS = [
 	}),
 	overworld({
 		id: '8-2',
+		secret: { theme: 'sky', x: 36 },
 		world: 8,
 		stage: 2,
 		width: 210,
@@ -1836,6 +1924,7 @@ const SPECS = [
 			{ x: 94, y: 9, w: 4 },
 			{ x: 118, y: 11, w: 4 },
 			{ x: 142, y: 12, w: 4 },
+			{ x: 167, y: 9, w: 4 },
 			{ x: 176, y: 13, w: 34, fill: true },
 		],
 		rows: [
