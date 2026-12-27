@@ -1,11 +1,75 @@
-import { createGame, step, LEVELS } from '../docs/mario/game.js';
+import { mock } from 'node:test';
+import { daylight } from '../docs/mario/sky.js';
+import { createGame, step, LEVELS, IDLE } from '../docs/mario/game.js';
 import { createDriver, drive } from '../docs/mario/ai.js';
-import { IDLE } from '../docs/mario/game.js';
 import { TILE, Tile, idx } from '../docs/mario/tiles.js';
 
 function assert(cond, message) {
 	if (!cond) throw new Error(message);
 }
+
+function seededRandom(seed) {
+	return () => {
+		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+		return seed / 2 ** 32;
+	};
+}
+
+function lightingCycle() {
+	for (const theme of ['overworld', 'athletic', 'bridge', 'sky']) {
+		const midnight = daylight(0, theme);
+		const noon = daylight(12, theme);
+		assert(
+			midnight.stars === 1 &&
+				!midnight.sun &&
+				noon.sun &&
+				noon.stars === 0,
+			theme + ' перепутаны день и ночь',
+		);
+		assert(
+			daylight(6.5, theme).mid !== daylight(18, theme).mid,
+			theme + ' утро и вечер совпадают',
+		);
+		let previous = midnight;
+		for (let minute = 1; minute <= 1440; minute++) {
+			const current = daylight(minute / 60, theme);
+			for (const key of [
+				'top',
+				'mid',
+				'light',
+				'lit',
+				'shade',
+				'far',
+				'near',
+				'trees',
+			]) {
+				const diff = [1, 3, 5].map((i) =>
+					Math.abs(
+						parseInt(previous[key].slice(i, i + 2), 16) -
+							parseInt(current[key].slice(i, i + 2), 16),
+					),
+				);
+				assert(
+					Math.max(...diff) <= 5,
+					theme + ' скачок освещения на минуте ' + minute,
+				);
+			}
+			assert(
+				Math.abs(previous.stars - current.stars) < 0.02,
+				theme + ' звёзды появились резко',
+			);
+			if (current.sun === previous.sun)
+				assert(
+					Math.abs(previous.progress - current.progress) < 0.002,
+					theme + ' скачок светила',
+				);
+			previous = current;
+		}
+	}
+}
+
+lightingCycle();
+console.log('lighting cycle ok');
 
 function physics() {
 	const state = createGame({ skipCard: true });
@@ -32,7 +96,6 @@ function physics() {
 
 function simulate(index, maxFrames) {
 	const state = createGame({ levelIndex: index, skipCard: true });
-	const startCoins = state.coinTotal;
 	const driver = createDriver();
 	let deaths = 0;
 	let lastCause = '';
@@ -52,26 +115,28 @@ function simulate(index, maxFrames) {
 			state.mode === 'clear' ||
 			state.mode === 'collapse';
 		if (finishing && state.levelIndex === index) {
-			return report(state, index, startCoins, deaths, lastCause, true);
+			return report(state, index, deaths, lastCause, true);
 		}
 		if (
 			state.mode === 'gameover' ||
 			(state.levelIndex !== index && state.mode === 'card')
 		) {
-			return report(state, index, startCoins, deaths, lastCause, false);
+			return report(state, index, deaths, lastCause, false);
 		}
 	}
-	return report(state, index, startCoins, deaths, lastCause, false);
+	return report(state, index, deaths, lastCause, false);
 }
 
-function report(state, index, startCoins, deaths, cause, cleared) {
+function report(state, index, deaths, cause, cleared) {
 	const level = LEVELS[index];
-	const coins = state.coinTotal - startCoins;
+	// После потери жизни монеты в игре сохраняются. Оцениваем только текущую попытку.
+	const coins = state.coinTotal - state.coinsAtStart - state.bonusCoins;
 	return {
 		id: level.id,
 		cleared,
 		coins,
 		budget: level.coinBudget,
+		bonus: state.bonusCoins,
 		kills: state.kills,
 		enemies: level.enemyBudget,
 		powerups: state.powerups,
@@ -299,6 +364,64 @@ function blockFx() {
 blockFx();
 console.log('blocks ok');
 
+function catchBonuses() {
+	// Над героем длинный ряд блоков, предмету нужно время, чтобы скатиться.
+	for (const [tile, dir] of [
+		[Tile.Mushroom, 1],
+		[Tile.Mushroom, -1],
+		[Tile.HiddenOneUp, 1],
+		[Tile.Star, 1],
+	]) {
+		const state = hitOverhead(21, tile, 'small');
+		const item = state.items.find((i) => i.emerge > 0);
+		state.items = [item];
+		state.enemies = [];
+		item.dir = dir;
+		if (dir < 0) state.mario.x += 33;
+		const driver = createDriver(() => 0.5);
+		let waited = 0;
+		for (let t = 0; t < 160 && !state.powerups; t++) {
+			const action = drive(state, driver);
+			if (
+				!action.dir &&
+				state.mario.onGround &&
+				Math.abs(state.mario.vx) < 0.1
+			)
+				waited++;
+			step(state, action);
+		}
+		assert(
+			state.powerups === 1 && !item.alive,
+			'Пропущен бонус из блока ' + tile,
+		);
+		if (dir < 0)
+			assert(
+				waited > 5 && state.mario.x < 21 * TILE,
+				'Герой не вернулся за грибом',
+			);
+		for (let t = 0; t < 160; t++) step(state, drive(state, driver));
+		assert(
+			state.mode === 'play' && state.mario.x > 30 * TILE,
+			'После подбора герой не продолжил путь',
+		);
+	}
+	const state = createGame({ skipCard: true });
+	const driver = createDriver(seededRandom(123));
+	state.mario.x = 66 * TILE;
+	state.items = [];
+	state.enemies = [];
+	giveMushroom(state);
+	Object.assign(state.items[0], { x: 70 * TILE, y: 204 });
+	for (let t = 0; t < 180; t++) step(state, drive(state, driver));
+	assert(
+		!state.powerups && state.mode === 'play' && state.mario.x > 72 * TILE,
+		'Герой увлёкся упавшим в яму грибом',
+	);
+}
+
+catchBonuses();
+console.log('bonus interception ok');
+
 function escapeBricks() {
 	const index = LEVELS.findIndex((level) => level.id === '2-1');
 	const state = createGame({ levelIndex: index, skipCard: true });
@@ -314,7 +437,7 @@ function escapeBricks() {
 	for (const enemy of state.enemies) {
 		if (enemy.x > 640 && enemy.x < 960) enemy.alive = false;
 	}
-	const driver = createDriver();
+	const driver = createDriver(seededRandom(28));
 	let mounted = false;
 	let minX = state.mario.x;
 	for (let frame = 0; frame < 700; frame += 1) {
@@ -360,7 +483,7 @@ function crossGap() {
 	state.mario.onGround = true;
 	state.camX = 418;
 	state.camMax = 418;
-	const driver = createDriver();
+	const driver = createDriver(seededRandom(17));
 	for (let frame = 0; frame < 500; frame += 1) {
 		const action = drive(state, driver);
 		step(state, state.mode === 'play' ? action : IDLE);
@@ -375,24 +498,206 @@ function crossGap() {
 crossGap();
 console.log('gap ok');
 
-const focus = ['1-1', '1-2', '1-3', '1-4', '2-1', '2-2'];
-for (const id of focus) {
-	const index = LEVELS.findIndex((level) => level.id === id);
+function pipePlants() {
+	let count = 0;
+	for (const level of LEVELS) {
+		for (const e of level.enemies) {
+			if (e.kind !== 'piranha') continue;
+			count++;
+			const left = (e.x + e.w / 2) / TILE - 1;
+			const row = e.top / TILE;
+			for (const col of [left, left + 1]) {
+				const lip = idx(col, row, level.w);
+				assert(
+					level.tiles[lip] === Tile.Pipe &&
+						level.tiles[lip - level.w] !== Tile.Pipe,
+					level.id + ' растение вне горловины',
+				);
+			}
+		}
+	}
+	const state = createGame({ levelIndex: 1, skipCard: true });
+	const plant = state.enemies.find((e) => e.kind === 'piranha');
+	state.enemies = [plant];
+	const heights = [];
+	for (let i = 0; i < 190; i++) {
+		heights.push(plant.h);
+		assert(
+			plant.y + plant.h === plant.top && plant.exposed === plant.h > 0,
+			'рассинхронизация растения и трубы',
+		);
+		step(state, IDLE);
+	}
+	for (let i = 0; i <= 30; i++) {
+		assert(
+			Math.abs(heights[60 + i] - heights[170 - i]) < 0.001,
+			'несимметричный ход растения',
+		);
+		if (i)
+			assert(
+				heights[60 + i] > heights[59 + i] &&
+					heights[60 + i] - heights[59 + i] < 1.3,
+				'скачок растения',
+			);
+	}
+	assert(
+		heights[60] === 0 &&
+			heights[90] === plant.fullHeight &&
+			heights[140] === plant.fullHeight &&
+			heights[170] === 0,
+		'неполный ход растения',
+	);
+	const m = state.mario;
+	m.x = plant.x;
+	m.y = plant.top - m.h;
+	for (let i = 0; i < 200; i++) step(state, IDLE);
+	assert(!plant.exposed && !m.dead, 'растение вылезло под героем');
+	m.x -= 70;
+	for (let i = 0; i < 75; i++) step(state, IDLE);
+	assert(
+		plant.h === plant.fullHeight / 2,
+		'растение не возобновило движение',
+	);
+	m.x = plant.x;
+	m.y = plant.top - m.h;
+	step(state, IDLE);
+	assert(m.dead, 'видимая часть растения не наносит урон');
+	console.log('pipe plants ok', count);
+}
+
+function secretRooms() {
+	let rooms = 0,
+		shortcuts = 0;
+	for (const [levelIndex, level] of LEVELS.entries()) {
+		for (const warp of level.warps) {
+			const state = createGame({ levelIndex, skipCard: true });
+			state.mario.x = warp.x + 8;
+			state.mario.y = warp.y - state.mario.h;
+			step(state, { ...IDLE, down: true });
+			assert(
+				state.levelIndex === levelIndex && state.mode === 'play',
+				level.id + ' переход вперёд',
+			);
+			shortcuts++;
+		}
+		const gate = level.secret;
+		if (!gate) continue;
+		rooms++;
+		const state = createGame({ levelIndex, skipCard: true });
+		const map = state.tiles;
+		state.mario.x = gate.x + (gate.w - state.mario.w) / 2;
+		if (gate.vine) {
+			state.mario.y = gate.y + TILE;
+			state.mario.onGround = false;
+			state.mario.vy = -4;
+			step(state, { ...IDLE, jump: 'full' });
+		} else {
+			state.mario.y = gate.y - state.mario.h;
+			step(state, { ...IDLE, down: true });
+		}
+		assert(state.mode === 'secretIn', level.id + ' вход не сработал');
+		const driver = createDriver(seededRandom(123 + levelIndex * 300));
+		let entered = false;
+		for (let i = 0; i < 1200; i++) {
+			step(state, drive(state, driver));
+			if (state.home) entered = true;
+			if (entered && !state.home) break;
+		}
+		assert(
+			entered &&
+				state.mode === 'play' &&
+				state.tiles === map &&
+				!state.secret &&
+				state.levelIndex === levelIndex,
+			level.id + ' ошибка возврата',
+		);
+		assert(
+			state.mario.x + state.mario.w / 2 === gate.x + gate.w / 2 &&
+				state.mario.y + state.mario.h === gate.y,
+			level.id + ' сместился выход',
+		);
+		assert(
+			state.bonusCoins > 0 &&
+				state.coinTotal === state.bonusCoins &&
+				state.score > 0,
+			level.id + ' потеря монет',
+		);
+	}
+	assert(
+		rooms === 13 && shortcuts === 6,
+		'изменилось количество секретов или переходов',
+	);
+	console.log('secret rooms ok', rooms, 'disabled shortcuts', shortcuts);
+}
+
+pipePlants();
+secretRooms();
+
+function attemptTrace(seed) {
+	const state = createGame({ skipCard: true });
+	const driver = createDriver(seededRandom(seed));
+	const jumps = [];
+	for (let frame = 0; frame < 600; frame++) {
+		step(state, drive(state, driver));
+		if (state.events.some((event) => event.type === 'jump')) {
+			jumps.push(Math.round(state.mario.x));
+		}
+	}
+	return jumps.join(',');
+}
+
+const traces = [1, 2, 3, 4].map(attemptTrace);
+assert(new Set(traces).size === traces.length, 'Повторяются точки прыжков');
+assert(traces[0] === attemptTrace(1), 'Не удалось воспроизвести забег');
+
+function missedExit() {
+	const levelIndex = LEVELS.findIndex((level) => level.id === '5-4');
+	const state = createGame({ levelIndex, skipCard: true });
+	const driver = createDriver(seededRandom(42));
+	state.mario.x = state.exit.x + 80;
+	state.mario.vx = 2.55;
+	for (let i = 0; i < 100 && state.mode === 'play'; i++)
+		step(state, drive(state, driver));
+	assert(
+		state.mode === 'collapse',
+		'5-4 не вернулся к топору после перелёта',
+	);
+}
+
+missedExit();
+console.log('routes ok');
+
+let coins = 0;
+let powerups = 0;
+for (const [index, level] of LEVELS.entries()) {
+	// Помимо выбора маршрута, при загрузке замка случайны таймеры босса.
+	const random = mock.method(Math, 'random', seededRandom(123 + index * 300));
 	const started = Date.now();
-	const result = simulate(index, id === '1-1' || id === '2-1' ? 9000 : 7000);
+	const result = simulate(index, 9000);
+	random.mock.restore();
+	coins += result.coins;
+	powerups += result.powerups;
 	const ms = Date.now() - started;
 	const coinPct = Math.round((result.coins / result.budget) * 100);
 	console.log(
-		`${result.id} cleared=${result.cleared} coins=${result.coins}/${result.budget} (${coinPct}%) kills=${result.kills}/${result.enemies} power=${result.powerups}/${result.powerBudget} deaths=${result.deaths} cause=${result.cause} x=${result.x} mode=${result.mode} ${ms}ms`,
+		`${result.id} cleared=${result.cleared} coins=${result.coins}/${result.budget} (${coinPct}%) bonus=${result.bonus} kills=${result.kills}/${result.enemies} power=${result.powerups}/${result.powerBudget} deaths=${result.deaths} cause=${result.cause} x=${result.x} mode=${result.mode} ${ms}ms`,
 	);
-	if (id === '1-1' || id === '1-2' || id === '1-4' || id === '2-2') {
-		assert(
-			result.cleared,
-			`${id} не пройден: ${result.mode} ${result.cause}`,
-		);
-	}
-	if (id === '2-1' && !result.cleared) {
-		const inTunnel = result.x > 49 * TILE && result.x < 58 * TILE;
-		assert(!inTunnel, `2-1 застрял под кирпичами x=${result.x}`);
-	}
+	assert(
+		result.cleared,
+		`${level.id} не пройден: ${result.mode} ${result.cause}`,
+	);
 }
+
+const availableCoins = LEVELS.reduce((n, level) => n + level.coinBudget, 0);
+const availablePowerups = LEVELS.reduce((n, level) => n + level.powerups, 0);
+assert(
+	coins > availableCoins / 2,
+	`Собрано только ${coins}/${availableCoins} монет`,
+);
+assert(
+	powerups > availablePowerups / 2,
+	`Собрано только ${powerups}/${availablePowerups} усилений`,
+);
+console.log(
+	`rewards ok: coins=${coins}/${availableCoins} power=${powerups}/${availablePowerups}`,
+);

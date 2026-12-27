@@ -1,12 +1,12 @@
 // Пиксельные силуэты в духе классической платформенной игры.
 // Это собственная сетка, не снятая со спрайт-листа NES.
 export const PALETTE = {
-	R: '#e4342c',
+	R: '#ff3c3a',
 	r: '#b42018',
-	B: '#2d3fe0',
+	B: '#2072ed',
 	b: '#1828a8',
-	S: '#fcc8a0',
-	H: '#6b3a1f',
+	S: '#ffd2a1',
+	H: '#69332a',
 	W: '#f8f8f8',
 	K: '#1a1a1a',
 	Y: '#f8d030',
@@ -26,216 +26,60 @@ export const PALETTE = {
 export const FIRE_SUIT = {
 	R: '#f4f4f4',
 	r: '#d0d0d0',
-	B: '#e4342c',
+	B: '#ff3c3a',
 	b: '#b42018',
 };
 
 const SPRITES = {
 	marioSmall: [
-		'......RRRR......',
-		'.....RRRRRRR....',
-		'....RRRRRRRRR...',
-		'...HHSSKSSSS....',
-		'..HHSHSSSSSSS...',
-		'..HHHHSSSSSS....',
-		'....RRRRRRR.....',
-		'...RRRRRRRRR....',
-		'..BBBBBBBBBB....',
-		'..BBYYBBBBBB....',
-		'..HH.....HH.....',
-		'.HHH.....HHH....',
-		'..HH.....HH.....',
+		'.....RRRRR......',
+		'....RRRWRRR.....',
+		'...rRRRRRRRRRR..',
+		'...HHSSSSKSS....',
+		'..HHSHSSSKSSS...',
+		'..HHSHSSSSSSSS..',
+		'...HHSSSHHHHH...',
+		'....rRSSSSS.....',
+		'...RRRBBRRBR....',
+		'..RRRRBBRRBRR...',
+		'..WWBBYBBBYWW...',
+		'..WWBBBBBBBWW...',
+		'....BBBbbBBB....',
+		'...HHH...HHH....',
+		'..HHHH...HHHH...',
 	],
 	marioBig: [
 		'................',
-		'................',
-		'................',
-		'................',
-		'......RRRR......',
-		'.....RRRRRRR....',
-		'....RRRRRRRRR...',
-		'...RRRRRRRRRR...',
-		'...HHSSKSSSS....',
-		'..HHSHSSSSSSS...',
-		'..HHHHSSSSSSS...',
-		'..HHHHSSSSSS....',
-		'....SSSSSS......',
-		'...RRRRRRR......',
-		'..RRRRRRRRR.....',
-		'.RRRRRRRRRRR....',
-		'.RRRRRRRRRRR....',
-		'.RRRBBBBBBRR....',
-		'.RRBBBBBBBBR....',
-		'.RRBBYYBBBBR....',
-		'.RRBBBBBBBBR....',
-		'..BBBBBBBBB.....',
-		'..BBBBBBBBB.....',
-		'..BBBBBBBBB.....',
-		'..BBB...BBB.....',
-		'..BB.....BB.....',
-		'..BB.....BB.....',
-		'.HHH.....HHH....',
-		'.HHH.....HHH....',
-		'.HH.......HH....',
-		'HHH.......HHH...',
-		'.HH.......HH....',
-	],
-	goomba: [
-		'................',
-		'....NNNNNNNN....',
-		'...NNNNNNNNN....',
-		'..NNNNNNNNNNNN..',
-		'..NNWWNNNNWWNN..',
-		'..NNKWNNNNKWNN..',
-		'..NNNNNNNNNNNN..',
-		'...NNNNNNNNN....',
-		'....NNnNNnNN....',
-		'.....NNNNNN.....',
-		'....HH....HH....',
-		'...HHHH..HHHH...',
-		'...HHHH..HHHH...',
-		'....HH....HH....',
-	],
-	goombaFlat: [
-		'....NNNNNNNN....',
-		'...NNWWNNWWNN...',
-		'..NNKWNNNNKWNN..',
-		'...NNNNNNNNNN...',
-		'....HH....HH....',
-		'...HHHH..HHHH...',
-	],
-	koopa: [
-		'................',
-		'..........GGG...',
-		'.........GGGGG..',
-		'.........GGKGG..',
-		'.........GGGGG..',
-		'......GGGGGGG...',
-		'.....GGGGGGGG...',
-		'....GGGGGGGGG...',
-		'...GGYYYYYYGG...',
-		'...GGYYYYYYGG...',
-		'....GGYYYYGG....',
-		'.....GGGGGG.....',
-		'......YYYY......',
-		'.....YYYYYY.....',
-		'.....YY..YY.....',
-		'....HHH..HHH....',
-		'....HH....HH....',
-		'....HH....HH....',
-	],
-	shell: [
-		'....GGGGGGGG....',
-		'...GGYYYYYYG....',
-		'..GGYYYYYYYYG...',
-		'..GGYYYYYYYYG...',
-		'...GGYYYYYYG....',
-		'....GGGGGGGG....',
-		'...HHHH..HHHH...',
-	],
-	piranha: [
-		'....RRRRRRRR....',
-		'...RRWWRRWWRR...',
-		'..RRRRRRRRRRRR..',
-		'..RRWW.WW.WWRR..',
-		'..RRKK.KK.KKRR..',
-		'...RRRRRRRRRR...',
-		'....RRRRRRRR....',
-		'.....GGGGGG.....',
-		'.....GGGGGG.....',
-		'......GGGG......',
-		'......GGGG......',
-		'......GGGG......',
-		'......GGGG......',
-		'......GGGG......',
-		'......GGGG......',
-		'......GGGG......',
-	],
-	bowser: [
-		'............OOOOOOOO............',
-		'...........OOOOOOOOOO...........',
-		'..........OOORRRRRROOO..........',
-		'.........OOORRRRRRRROOO.........',
-		'........OOOOSSKSSSSOOOO.........',
-		'.......OOOOSSSSSSSSSOOOO........',
-		'......GGGGGOOOOOOOOOGGGGG.......',
-		'.....GGGGGGGOOOOOOGGGGGGGG......',
-		'....GGYYYYYYGGGGGGYYYYYYGG......',
-		'....GGYYYYYYYYYYYYYYYYYYGG......',
-		'....GGYYYYYYYYYYYYYYYYYYGG......',
-		'.....GGYYYYYYYYYYYYYYYYGG.......',
-		'......GGGGGGGGGGGGGGGGGG........',
-		'.......OOOOOOOOOOOOOOOO.........',
-		'......OOOOOO.OOOO.OOOOOO........',
-		'.....OOOOOO...OO...OOOOOO.......',
-		'.....OOOHH....HH....HHOOO.......',
-		'......HHH......HH....HH.........',
-		'......HHH......HH....HH.........',
-		'.......HH......HH....HH.........',
-	],
-	bro: [
-		'................',
-		'.....GGGGGG.....',
-		'....GGGGGGGG....',
-		'....GGKGGKGG....',
-		'....GGGGGGGG....',
-		'...HHGGGGGGHH...',
-		'...HHS.SS.SHH...',
-		'....HHSSSSHH....',
-		'.....GGGGGG.....',
-		'....GGYYYYGG....',
-		'...GGGYYYYGGG...',
-		'...GGYYYYYYGG...',
-		'....HH...HH.....',
-		'...HHH...HHH....',
-		'...HH.....HH....',
-		'....H.....H.....',
-	],
-	cheep: [
-		'................',
-		'......RRRR......',
-		'....RRRRRRRR....',
-		'...RRRRRRRRRR...',
-		'..RRWWKRRRRRRR..',
-		'..RRRRRRRRRRRR..',
-		'...RRRRRRRRRR...',
-		'....RRRRRRRR....',
 		'.....RRRRRR.....',
-		'....HH....HH....',
-	],
-	blooper: [
-		'................',
-		'....WWWWWWWW....',
-		'...WWWWWWWWWW...',
-		'..WWKKWWWWKKWW..',
-		'..WWWWWWWWWWWW..',
-		'...WWWWWWWWWW...',
-		'....WWWWWWWW....',
-		'.....WW..WW.....',
-		'....WW....WW....',
-		'...WW......WW...',
-		'..WW........WW..',
-	],
-	bullet: [
-		'....aaaaaaaa....',
-		'...aaaaaaaaaa...',
-		'..aaWWaaaaWWaa..',
-		'..aaKKaaaaKKaa..',
-		'..aaaaaaaaaaaa..',
-		'...aaaaaaaaaa...',
-		'....HHH..HHH....',
-	],
-	spiny: [
-		'................',
-		'...W..W..W..W...',
-		'..WRRWRRWRRWRR..',
-		'.RRRRRRRRRRRRRR.',
-		'.RRWWRRRRRWWRRR.',
-		'.RRKKRRRRRKKRRR.',
-		'.RRRRRRRRRRRRRR.',
-		'..RRRRRRRRRRRR..',
-		'...HHH....HHH...',
-		'....HH....HH....',
+		'....RRRWWRRR....',
+		'...RRRRWWRRRR...',
+		'...rRRRRRRRRRRR.',
+		'...HHHSSSSKSS...',
+		'..HHSSHSSSKSS...',
+		'..HHSSHSSSKSSS..',
+		'..HHSHHSSSSSSSS.',
+		'..HHHSSSHHHHHH..',
+		'...HHSSSSHHHH...',
+		'.....RSSSSSS....',
+		'...rRRBBRRBR....',
+		'..rRRRBBRRBBR...',
+		'..RRRRBBRRBBRR..',
+		'.RRRRRBBBBBBRR..',
+		'.RRRRBBYBBBYRR..',
+		'.WWWWBBBBBBBWW..',
+		'.WWWWBBBBBBBWW..',
+		'..WWWBBBBBBBWW..',
+		'...bBBBBBBBBb...',
+		'...bBBBBBBBBb...',
+		'...bBBBbbBBBb...',
+		'...bBBB..bBBb...',
+		'...bBBB..bBBb...',
+		'...bBBB..bBBb...',
+		'...bbbB..bbbB...',
+		'..HHHH...HHHH...',
+		'..HHHH...HHHH...',
+		'.HHHHH...HHHHH..',
+		'.HHHHH...HHHHH..',
 	],
 	mushroom: [
 		'................',
@@ -295,15 +139,6 @@ const SPRITES = {
 		'....HH......',
 		'....HHH.....',
 	],
-	lakitu: [
-		'......UUUUUUUU......',
-		'....UUUUUUUUUUUU....',
-		'..UUUUUUUUUUUUUUUU..',
-		'..UUUUGGGGGGUUUUUU..',
-		'...UUUGGKKGGUUUUU...',
-		'....UUGGGGGGUUUU....',
-		'.....UUUUUUUUU......',
-	],
 };
 
 export function spriteSize(name) {
@@ -311,29 +146,66 @@ export function spriteSize(name) {
 	return { w: rows[0].length, h: rows.length };
 }
 
-export function drawSprite(ctx, name, x, y, options = {}) {
+// Кэшируем варианты спрайтов с обводкой и светом по верхнему краю.
+const frames = new Map();
+
+function makeFrame(name, replace, pose) {
 	const rows = SPRITES[name];
-	if (!rows) return;
-	const flip = Boolean(options.flip);
-	const flipY = Boolean(options.flipY);
-	const replace = options.replace ?? null;
-	const height = rows.length;
-	const width = rows[0].length;
-	const originX = Math.round(x);
-	const originY = Math.round(y);
-	for (let row = 0; row < height; row += 1) {
-		const line = rows[row];
-		const py = flipY ? height - 1 - row : row;
-		for (let col = 0; col < width; col += 1) {
-			const key = line[col];
-			if (!key || key === '.' || key === ' ') continue;
-			const color = (replace && replace[key]) || PALETTE[key];
+	const { w, h } = spriteSize(name);
+	const canvas = document.createElement('canvas');
+	canvas.width = w + 4;
+	canvas.height = h + 4;
+	const ctx = canvas.getContext('2d');
+	const pixels = [];
+	for (let row = 0; row < h; row++) {
+		for (let col = 0; col < w; col++) {
+			const key = rows[row][col];
+			const color = replace?.[key] ?? PALETTE[key];
 			if (!color) continue;
-			const px = flip ? width - 1 - col : col;
-			ctx.fillStyle = color;
-			ctx.fillRect(originX + px, originY + py, 1, 1);
+
+			const left = col < w / 2;
+			const foot = row >= h - (name === 'marioBig' ? 6 : 3);
+			const lift =
+				foot &&
+				((pose === 'step' && left) || (pose === 'jump' && !left));
+			const stride = foot && pose === 'step' ? (left ? 2 : -1) : 0;
+			const x = col + 2 + stride;
+			const y = row + 2 - (lift ? 2 : 0);
+			ctx.fillStyle = '#21172f';
+			ctx.fillRect(x - 1, y, 3, 1);
+			ctx.fillRect(x, y - 1, 1, 3);
+			pixels.push({
+				x,
+				y,
+				color,
+				light: rows[row - 1]?.[col] !== key,
+				dark: rows[row + 1]?.[col] !== key,
+			});
 		}
 	}
+	for (const { x, y, color, light, dark } of pixels) {
+		ctx.fillStyle = color;
+		ctx.fillRect(x, y, 1, 1);
+		if (!light && !dark) continue;
+		ctx.fillStyle = light ? '#ffffff30' : '#2c123349';
+		ctx.fillRect(x, y, 1, 1);
+	}
+	return canvas;
+}
+
+export function drawSprite(ctx, name, x, y, options = {}) {
+	const { flip, flipY, replace, pose } = options;
+	const key = name + (pose ?? '') + (replace ? JSON.stringify(replace) : '');
+	if (!frames.has(key)) frames.set(key, makeFrame(name, replace, pose));
+	const frame = frames.get(key);
+	ctx.save();
+	ctx.translate(
+		x + (flip ? frame.width - 4 : 0),
+		y + (flipY ? frame.height - 4 : 0),
+	);
+	ctx.scale(flip ? -1 : 1, flipY ? -1 : 1);
+	ctx.drawImage(frame, -2, -2);
+	ctx.restore();
 }
 
 export function drawActor(ctx, name, box, options) {

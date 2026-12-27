@@ -169,13 +169,14 @@ export class MarioAudio {
 		if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
 		const now = this.ctx.currentTime;
 		if (type === 'jump') this.tone(520, now, 0.08, 'square', 0.04, 180);
+		else if (type === 'secret') this.tone(620, now, 0.3, 'sine', 0.06, 110);
 		else if (type === 'coin')
 			this.tone(988, now, 0.07, 'square', 0.05, 1480);
 		else if (type === 'stomp' || type === 'kick')
 			this.tone(180, now, 0.07, 'square', 0.05, 70);
 		else if (type === 'bump' || type === 'break')
 			this.tone(140, now, 0.05, 'square', 0.04, 80);
-		else if (type === 'power' || type === 'oneup') {
+		else if (type === 'power' || type === 'oneup' || type === 'bonus') {
 			[523, 659, 784, 1046].forEach((freq, index) => {
 				this.tone(freq, now + index * 0.07, 0.08, 'square', 0.04);
 			});

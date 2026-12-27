@@ -68,12 +68,29 @@ export function loadLevel(state, index, carry = {}) {
 	state.levelIndex = index;
 	state.world = level.world;
 	state.stage = level.stage;
-	state.theme = level.theme;
 	state.levelId = level.id;
-	state.w = level.w;
-	state.h = level.h;
 	state.time = level.time;
 	state.timeAcc = 0;
+	state.home = null;
+	state.bonusCoins = 0;
+	Object.assign(state, makeArea(level, carry.form ?? 'small'));
+	state.score = carry.score ?? state.score ?? 0;
+	state.coinTotal = carry.coinTotal ?? state.coinTotal ?? 0;
+	state.lives = carry.lives ?? state.lives ?? 3;
+	state.kills = 0;
+	state.powerups = 0;
+	state.coinsAtStart = state.coinTotal;
+	state.mode = carry.skipCard ? 'play' : 'card';
+	state.modeTime = 0;
+	state.events = [];
+}
+
+function makeArea(level, form) {
+	const state = {};
+	state.theme = level.theme;
+	state.secret = level.secret;
+	state.w = level.w;
+	state.h = level.h;
 	state.camX = 0;
 	state.camMax = 0;
 	state.tiles = level.tiles.slice();
@@ -93,23 +110,74 @@ export function loadLevel(state, index, carry = {}) {
 	state.bridges = [];
 	state.blockCoins = new Map(level.blockCoins);
 	state.exit = level.exit ? { ...level.exit } : null;
-	state.warps = level.warps.map((warp) => ({ ...warp }));
 	state.castleX = level.castleX;
 	state.coinBudget = level.coinBudget;
 	state.enemyBudget = level.enemyBudget;
 	state.exitDone = false;
 	state.deathCause = '';
 	state.bridgeLeft = level.bridge ? level.bridge[0] : 0;
-	state.score = carry.score ?? state.score ?? 0;
-	state.coinTotal = carry.coinTotal ?? state.coinTotal ?? 0;
-	state.lives = carry.lives ?? state.lives ?? 3;
-	state.kills = 0;
-	state.powerups = 0;
-	state.coinsAtStart = state.coinTotal;
-	state.mario = makeMario(level, carry.form ?? 'small');
-	state.mode = carry.skipCard ? 'play' : 'card';
+	state.mario = makeMario(level, form);
+	return state;
+}
+
+export function onSecretPipe({ secret, mario }) {
+	if (
+		!secret ||
+		secret.vine ||
+		!mario.onGround ||
+		mario.y + mario.h !== secret.y
+	)
+		return false;
+	const center = mario.x + mario.w / 2;
+	return center >= secret.x + 3 && center <= secret.x + secret.w - 3;
+}
+
+function beginSecret(state, mode) {
+	state.mode = mode;
 	state.modeTime = 0;
-	state.events = [];
+	state.mario.vx = 0;
+	state.mario.vy = 0;
+	state.events.push({ type: 'secret' });
+}
+
+export function transitionDuration(state) {
+	return state.mode === 'secretIn' && state.secret.vine ? 80 : 34;
+}
+
+function changeArea(state) {
+	const player = state.mario;
+	if (state.mode === 'secretIn') {
+		const room = makeArea(state.secret.room, player.form);
+		// Сохраняем карту с уже взятыми наградами и текущими позициями врагов.
+		state.home = Object.fromEntries(
+			Object.keys(room).map((key) => [key, state[key]]),
+		);
+		state.bonusStart = state.coinTotal;
+		Object.assign(state, room);
+		state.events.push({ type: 'bonus' });
+	} else {
+		const home = state.home;
+		state.bonusCoins = state.coinTotal - state.bonusStart;
+		Object.assign(state, home);
+		state.home = null;
+		const { x, y, w } = state.secret;
+		state.mario = {
+			...home.mario,
+			x: x + (w - player.w) / 2,
+			y: y - player.h,
+			h: player.h,
+			form: player.form,
+			onGround: true,
+			rising: false,
+			dir: 1,
+		};
+		state.secret = null;
+		state.events.push({ type: 'return' });
+	}
+	state.mario.star = player.star;
+	state.mario.invuln = player.invuln;
+	state.modeTime = 0;
+	state.mode = 'play';
 }
 
 function makeMario(level, form) {
@@ -169,6 +237,15 @@ export function step(state, input = IDLE) {
 	updateFx(state);
 	const mode = state.mode;
 
+	if (mode === 'secretIn' || mode === 'secretOut') {
+		state.modeTime++;
+		if (state.modeTime >= transitionDuration(state)) changeArea(state);
+		return;
+	}
+	if (mode === 'play' && input.down && onSecretPipe(state)) {
+		beginSecret(state, 'secretIn');
+		return;
+	}
 	if (mode === 'card') {
 		state.modeTime += 1;
 		if (state.modeTime > 70) state.mode = 'play';
@@ -241,7 +318,7 @@ export function step(state, input = IDLE) {
 		mario.dir = 1;
 		mario.y = GROUND_Y * TILE - mario.h;
 		updateCamera(state);
-		if (mario.x >= state.castleX - 10) {
+		if (mario.x + mario.w / 2 >= state.castleX) {
 			state.mode = 'tally';
 		}
 		return;
@@ -354,6 +431,7 @@ function controlMario(state, input) {
 function tryShoot(state, input) {
 	const mario = state.mario;
 	if (
+		state.home ||
 		!input.run ||
 		mario.form !== 'fire' ||
 		mario.fireCd > 0 ||
@@ -475,7 +553,9 @@ function moveY(body, state, canHitBlocks) {
 			const solid = isSolid(tile);
 			const hidden =
 				canHitBlocks &&
-				(tile === Tile.HiddenCoin || tile === Tile.HiddenOneUp);
+				(tile === Tile.HiddenCoin ||
+					tile === Tile.HiddenOneUp ||
+					tile === Tile.Vine);
 			if (!solid && !hidden) continue;
 			const bottom = ty * TILE + TILE;
 			if (prevY >= bottom - 0.8) headHits.push([tx, ty]);
@@ -547,6 +627,11 @@ function triggerBlock(state, tx, ty) {
 	}
 	const x = tx * TILE + 4;
 	const y = ty * TILE;
+	if (tile === Tile.Vine) {
+		setTile(state, tx, ty, Tile.Used);
+		beginSecret(state, 'secretIn');
+		return;
+	}
 	if (tile === Tile.Question || tile === Tile.HiddenCoin) {
 		addCoin(state, x, y);
 		spawnCoinPop(state, tx, ty);
@@ -672,41 +757,44 @@ function spawnItem(state, tx, ty, kind) {
 }
 
 function updateItems(state) {
-	for (const item of state.items) {
-		if (item.kind === 'coin') continue;
-		if (item.emerge > 0) {
-			item.y -= 1;
-			item.emerge -= 1;
-			if (item.emerge === 0 && item.kind === 'star') item.vy = -3.3;
-			continue;
-		}
-		if (item.kind === 'flower') {
-			item.vy = Math.min(3, item.vy + 0.3);
-			moveX(item, state);
-			moveY(item, state, false);
-			continue;
-		}
-		if (item.kind === 'star') {
-			item.vy = Math.min(4, item.vy + 0.28);
-			moveX(item, state);
-			if (item.vx === 0) item.vx = item.dir * 1.15;
-			const prevY = item.y;
-			moveY(item, state, false);
-			if (item.onGround) item.vy = -3.2;
-			if (item.y === prevY && item.vy < 0) item.vy = 0;
-			continue;
-		}
-		item.vx = item.dir * 0.72;
-		const before = item.vx;
-		moveX(item, state);
-		if (item.vx === 0 && before !== 0) {
-			item.dir *= -1;
-			item.vx = item.dir * 0.72;
-		}
-		item.vy = Math.min(4, item.vy + 0.28);
-		moveY(item, state, false);
-		if (item.y > LEVEL_H * TILE + 20) item.alive = false;
+	for (const item of state.items) advanceItem(state, item);
+}
+
+// Прогноз автопилота использует ту же физику, что и предметы на карте.
+export function advanceItem(state, item) {
+	if (item.kind === 'coin') return;
+	if (item.emerge > 0) {
+		item.y -= 1;
+		item.emerge -= 1;
+		if (item.emerge === 0 && item.kind === 'star') item.vy = -3.3;
+		return;
 	}
+	if (item.kind === 'flower') {
+		item.vy = Math.min(3, item.vy + 0.3);
+		moveX(item, state);
+		moveY(item, state, false);
+		return;
+	}
+	if (item.kind === 'star') {
+		item.vy = Math.min(4, item.vy + 0.28);
+		moveX(item, state);
+		if (item.vx === 0) item.vx = item.dir * 1.15;
+		const prevY = item.y;
+		moveY(item, state, false);
+		if (item.onGround) item.vy = -3.2;
+		if (item.y === prevY && item.vy < 0) item.vy = 0;
+		return;
+	}
+	item.vx = item.dir * 0.72;
+	const before = item.vx;
+	moveX(item, state);
+	if (item.vx === 0 && before !== 0) {
+		item.dir *= -1;
+		item.vx = item.dir * 0.72;
+	}
+	item.vy = Math.min(4, item.vy + 0.28);
+	moveY(item, state, false);
+	if (item.y > LEVEL_H * TILE + 20) item.alive = false;
 }
 
 function collectItems(state) {
@@ -954,16 +1042,18 @@ function updateHammerBro(state, enemy) {
 }
 
 function updatePiranha(state, enemy) {
-	const center = enemy.x + 8;
+	const center = enemy.x + enemy.w / 2;
 	const close = Math.abs(state.mario.x + state.mario.w / 2 - center) < 28;
-	if (!(close && enemy.phase < 8)) enemy.phase = (enemy.phase + 1) % 190;
-	const phase = enemy.phase;
-	let extend = 0;
-	if (phase >= 70 && phase < 90) extend = (phase - 70) / 20;
-	else if (phase >= 90 && phase < 150) extend = 1;
-	else if (phase >= 150 && phase < 170) extend = 1 - (phase - 150) / 20;
-	enemy.y = enemy.hideY - extend * (enemy.h + 2);
-	enemy.exposed = extend > 0.45;
+	// Спрятавшееся растение ждёт, пока герой отойдёт от края трубы.
+	if (close && !enemy.exposed) {
+		enemy.phase = 0;
+		return;
+	}
+	enemy.phase = (enemy.phase + 1) % 190;
+	const t = clamp(Math.min(enemy.phase - 60, 170 - enemy.phase) / 30, 0, 1);
+	enemy.h = enemy.fullHeight * t * t * (3 - 2 * t);
+	enemy.y = enemy.top - enemy.h;
+	enemy.exposed = enemy.h > 0;
 }
 
 function updateBowser(state, enemy) {
@@ -1411,18 +1501,6 @@ function checkSensors(state, input) {
 			finishLevel(state);
 			return;
 		}
-		for (const warp of state.warps) {
-			if (overlap(mario, exitPad(warp))) {
-				loadLevel(state, warp.to, {
-					score: state.score,
-					coinTotal: state.coinTotal,
-					lives: state.lives,
-					form: mario.form,
-				});
-				state.events.push({ type: 'warp' });
-				return;
-			}
-		}
 	}
 }
 
@@ -1468,6 +1546,10 @@ function grabFlag(state) {
 }
 
 function finishLevel(state) {
+	if (state.home) {
+		beginSecret(state, 'secretOut');
+		return;
+	}
 	state.exitDone = true;
 	state.mode = 'tally';
 	state.events.push({ type: 'flag' });
@@ -1632,6 +1714,7 @@ function addScore(state, points, x, y, text) {
 }
 
 function overlap(a, b) {
+	if (b.h <= 0) return false;
 	return (
 		a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
 	);

@@ -22,6 +22,7 @@ export const Tile = {
 	Cannon: 13,
 	Lava: 14,
 	ExitPipe: 15,
+	Vine: 16,
 };
 
 const SOLID = new Set([
@@ -51,7 +52,8 @@ export function isHeadBlock(tile) {
 		tile === Tile.Star ||
 		tile === Tile.MultiCoin ||
 		tile === Tile.HiddenCoin ||
-		tile === Tile.HiddenOneUp
+		tile === Tile.HiddenOneUp ||
+		tile === Tile.Vine
 	);
 }
 

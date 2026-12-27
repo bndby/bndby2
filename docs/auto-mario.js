@@ -1,80 +1,23 @@
 import { createDriver, drive } from './mario/ai.js';
 import { MarioAudio } from './mario/audio.js';
-import { IDLE, createGame, step } from './mario/game.js';
+import { createGame, step, transitionDuration } from './mario/game.js';
 import { FIRE_SUIT, PALETTE, drawActor } from './mario/sprites.js';
+import { GROUND_Y, TILE, VIEW_TILES_X, VIEW_TILES_Y } from './mario/tiles.js';
+import { drawCastle } from './mario/castle.js';
+import { drawEnemy } from './mario/enemies.js';
 import {
-	GROUND_Y,
-	LEVEL_H,
-	TILE,
-	Tile,
-	VIEW_TILES_X,
-	VIEW_TILES_Y,
-	idx,
-	isSolid,
-} from './mario/tiles.js';
-import {
-	FRAME,
-	paintBlock,
-	paintCabinet,
-	paintOrb,
-	readBackground,
-	roundRectPath,
-	shade,
-} from './cv/game-frame.js';
+	drawBackdrop,
+	drawTiles,
+	drawCoin,
+	drawCloud,
+	drawEntrance,
+} from './mario/scenery.js';
+import { FRAME, paintBlock, paintOrb, shade } from './cv/game-frame.js';
 
-const THEMES = {
-	overworld: {
-		ground: '#1e293b',
-		top: '#38bdf8',
-		brick: '#475569',
-		pipe: '#34d399',
-		wash: 'rgba(56, 189, 248, 0.07)',
-	},
-	athletic: {
-		ground: '#1e293b',
-		top: '#38bdf8',
-		brick: '#475569',
-		pipe: '#34d399',
-		wash: 'rgba(56, 189, 248, 0.07)',
-	},
-	bridge: {
-		ground: '#1e293b',
-		top: '#38bdf8',
-		brick: '#475569',
-		pipe: '#34d399',
-		wash: 'rgba(45, 212, 191, 0.08)',
-	},
-	underground: {
-		ground: '#1e1b4b',
-		top: '#a78bfa',
-		brick: '#4338ca',
-		pipe: '#34d399',
-		wash: 'rgba(167, 139, 250, 0.1)',
-	},
-	castle: {
-		ground: '#3f1d24',
-		top: '#fb7185',
-		brick: '#9f1239',
-		pipe: '#fb7185',
-		wash: 'rgba(251, 113, 133, 0.08)',
-	},
-	underwater: {
-		ground: '#134e4a',
-		top: '#2dd4bf',
-		brick: '#0f766e',
-		pipe: '#5eead4',
-		wash: 'rgba(45, 212, 191, 0.16)',
-	},
-};
-
-function blockHop(state, tx, ty) {
-	const bump = state.fx?.find(
-		(fx) => fx.kind === 'bump' && fx.tx === tx && fx.ty === ty,
-	);
-	if (!bump) return 0;
-	const t = Math.min(1, bump.age / 8);
-	return Math.sin(t * Math.PI) * 6;
-}
+const SCALE = 4;
+const FRAME_MS = 1000 / 60;
+const WIDTH = VIEW_TILES_X * TILE;
+const HEIGHT = VIEW_TILES_Y * TILE;
 
 function clampWidth(raw) {
 	const parsed = Number.parseInt(raw ?? '', 10);
@@ -90,29 +33,29 @@ class AutoMario extends HTMLElement {
 	constructor() {
 		super();
 		this.attachShadow({ mode: 'open' });
-		this.running = false;
+		this.paused = false;
+		this.soundOn = false;
 		this.rafId = null;
 		this.lastTime = 0;
 		this.acc = 0;
+		this.cameraLift = 0;
+		this.previousCamX = 0;
+		this.previousLift = 0;
+		this.positions = new WeakMap();
 		this.driver = createDriver();
-		this.stuck = 0;
-		this.stuckX = 0;
 		this.popups = [];
 		this.audio = new MarioAudio();
-		this.background = this.getBackground();
-		this.applySize(this.getWidth());
+		this.background = this.getAttribute('background');
 		this.state = createGame();
 	}
 
 	connectedCallback() {
 		this.renderRoot();
-		this.running = true;
-		this.lastTime = performance.now();
-		this.rafId = requestAnimationFrame((time) => this.loop(time));
+		if (!this.paused) this.startLoop();
 	}
 
 	disconnectedCallback() {
-		this.running = false;
+		this.soundOn = false;
 		if (this.rafId) cancelAnimationFrame(this.rafId);
 		this.rafId = null;
 		this.audio.dispose();
@@ -121,174 +64,156 @@ class AutoMario extends HTMLElement {
 	attributeChangedCallback(name, oldValue, newValue) {
 		if (oldValue === newValue) return;
 		if (name === 'background') {
-			this.background = this.getBackground();
-			return;
-		}
-		if (name === 'size') {
-			const next = this.getWidth();
-			if (next === this.width) return;
-			this.applySize(next);
-			if (this.isConnected) this.renderRoot();
-		}
+			this.background = newValue;
+			this.draw();
+		} else if (this.isConnected && this.ctx) this.renderRoot();
 	}
 
 	getWidth() {
 		return clampWidth(this.getAttribute('size'));
 	}
 
-	getBackground() {
-		return readBackground(this.getAttribute('background'));
-	}
-
-	applySize(width) {
-		this.width = width;
-		this.hudHeight = Math.max(28, Math.round(width * 0.05));
-		this.playHeight = Math.round(width * (VIEW_TILES_Y / VIEW_TILES_X));
-		this.height = this.playHeight + this.hudHeight;
-		this.scale = this.width / (VIEW_TILES_X * TILE);
-	}
-
 	renderRoot() {
-		const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-		this.dpr = dpr;
-		const pressed = this.audio.enabled;
-		this.shadowRoot.innerHTML = `
-      <style>
-        :host {
-          display: block;
-          position: relative;
-          width: min(100%, ${this.width}px);
-          aspect-ratio: ${this.width} / ${this.height};
-          margin: 0.35rem 0 0.85rem;
-          box-sizing: border-box;
-        }
-
-        canvas {
-          display: block;
-          width: 100%;
-          height: 100%;
-          border-radius: 12px;
-          background: ${FRAME.background};
-          image-rendering: pixelated;
-          image-rendering: crisp-edges;
-          box-shadow:
-            0 0 0 1px rgba(148, 163, 184, 0.28),
-            0 10px 28px rgba(2, 6, 23, 0.28);
-        }
-
-        button.sound {
-          position: absolute;
-          top: 5px;
-          right: 8px;
-          z-index: 2;
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          height: 24px;
-          padding: 0 9px 0 7px;
-          border-radius: 999px;
-          border: 1px solid rgba(148, 163, 184, 0.38);
-          background: rgba(8, 15, 30, 0.92);
-          color: ${FRAME.ink};
-          font: 600 11px ${FRAME.font};
-          letter-spacing: 0.02em;
-          cursor: pointer;
-        }
-
-        button.sound[aria-pressed='true'] {
-          color: #7dd3fc;
-          border-color: rgba(56, 189, 248, 0.75);
-        }
-
-        button.sound:focus-visible {
-          outline: 2px solid #7dd3fc;
-          outline-offset: 2px;
-        }
-
-        button.sound svg {
-          display: block;
-          width: 14px;
-          height: 14px;
-          fill: none;
-          stroke: currentColor;
-          stroke-width: 1.7;
-          stroke-linecap: round;
-          stroke-linejoin: round;
-        }
-      </style>
-      <canvas width="${Math.round(this.width * dpr)}" height="${Math.round(this.height * dpr)}"></canvas>
-      <button type="button" class="sound" aria-pressed="${pressed ? 'true' : 'false'}" aria-label="${pressed ? 'Выключить звук' : 'Включить звук'}">
-        ${speakerIcon(pressed)}
-        <span>Звук</span>
-      </button>
-    `;
-		this.canvas = this.shadowRoot.querySelector('canvas');
-		this.ctx = this.canvas.getContext('2d');
+		const root = this.shadowRoot;
+		root.innerHTML = `
+		<style>
+			:host {
+				display: block;
+				width: min(100%, ${this.getWidth()}px);
+				margin: 0.35rem 0 0.85rem;
+				border-radius: 14px;
+				overflow: hidden;
+				background: #121b31;
+				color: #f8fafc;
+				box-shadow: 0 0 0 1px #94a3b847, 0 9px 24px #02061733;
+				container-type: inline-size;
+			}
+			canvas { display: block; width: 100%; }
+			header, span, button {
+				display: flex;
+				align-items: center;
+				gap: 5px;
+			}
+			header {
+				height: 40px;
+				padding: 0 7px 0 13px;
+				gap: clamp(8px, 3.4cqw, 24px);
+				font: 700 13px ${FRAME.font};
+			}
+			strong { letter-spacing: 1.5px; color: #a4efff; }
+			span { white-space: nowrap; }
+			.score { margin-left: auto; }
+			button {
+				background: #26334b;
+				color: inherit;
+				border: 0;
+				border-radius: 8px;
+				width: 32px;
+				height: 30px;
+				padding: 0;
+				justify-content: center;
+				cursor: pointer;
+			}
+			button + button { margin-left: calc(5px - clamp(8px, 3.4cqw, 24px)); }
+			button:hover, button:focus-visible { background: #394b67; }
+			button:focus-visible { outline: 2px solid #a4efff; }
+			button[aria-pressed=true] { color: #7de8ff; }
+			svg { width: 16px; height: 16px; fill: currentColor; }
+			.sound svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+			@container (max-width: 475px) { .score { display: none; } .pause { margin-left: auto; } }
+			@container (max-width: 395px) { strong { display: none; } }
+			@container (max-width: 295px) { .timer { display: none; } }
+		</style>
+		<header>
+			<strong>MARIO</strong>
+			<span title="Уровень"><svg viewBox="0 0 16 16" style="color:#75dfff"><path d="M2 1h2v1h10l-3 4 3 4H4v5H2z"/></svg><b></b></span>
+			<span title="Монеты"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="6" ry="7" fill="#ffb434"/><ellipse cx="8" cy="8" rx="4" ry="5" stroke="#fff197" fill="none"/><path fill="#fff197" d="M7 5h2v6H7z"/></svg><b></b></span>
+			<span title="Жизни"><svg viewBox="0 0 16 16" style="color:#ff677e"><path d="M1 4h2V2h4v2h2V2h4v2h2v5h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1z"/></svg><b></b></span>
+			<span title="Время" class="timer"><svg viewBox="0 0 16 16" fill="none" stroke="#b3c5e1" stroke-width="1.6"><circle cx="8" cy="8" r="6" fill="none"/><path d="M8 4v4l3 2" fill="none"/></svg><b></b></span>
+			<span title="Очки" class="score"><b></b></span>
+			<button type="button" class="pause"></button>
+			<button type="button" class="sound"></button>
+		</header>
+		<canvas width="${WIDTH * SCALE}" height="${HEIGHT * SCALE}" aria-label="Автопрохождение игры Марио"></canvas>`;
+		this.ctx = root.querySelector('canvas').getContext('2d');
 		this.ctx.imageSmoothingEnabled = false;
-		this.button = this.shadowRoot.querySelector('button.sound');
-		this.button.addEventListener('click', () => this.toggleSound());
+		this.counters = root.querySelectorAll('b');
+		this.pause = root.querySelector('.pause');
+		this.sound = root.querySelector('.sound');
+		this.pause.addEventListener('click', () => {
+			this.paused = !this.paused;
+			if (this.paused) cancelAnimationFrame(this.rafId);
+			else this.startLoop();
+			this.updateControls();
+		});
+		this.sound.addEventListener('click', () => {
+			this.soundOn = !this.soundOn;
+			this.updateControls();
+		});
+		this.updateControls();
+		this.draw();
 	}
 
-	toggleSound() {
-		const next = !this.audio.enabled;
-		this.audio.setEnabled(next);
-		if (this.button) {
-			this.button.setAttribute('aria-pressed', next ? 'true' : 'false');
-			this.button.setAttribute(
-				'aria-label',
-				next ? 'Выключить звук' : 'Включить звук',
-			);
-			this.button.innerHTML = `${speakerIcon(next)}<span>Звук</span>`;
-		}
+	updateControls() {
+		const { paused, soundOn } = this;
+		const audible = soundOn && !paused;
+		if (audible !== this.audio.enabled) this.audio.setEnabled(audible);
+		this.pause.title = paused ? 'Продолжить игру' : 'Пауза';
+		this.pause.setAttribute('aria-label', this.pause.title);
+		this.pause.innerHTML = `<svg viewBox="0 0 16 16"><path d="${paused ? 'M4 2l10 6-10 6z' : 'M3 2h4v12H3zm6 0h4v12H9z'}"/></svg>`;
+		this.sound.title = soundOn ? 'Выключить звук' : 'Включить звук';
+		this.sound.setAttribute('aria-label', this.sound.title);
+		this.sound.setAttribute('aria-pressed', String(soundOn));
+		this.sound.innerHTML = speakerIcon(soundOn);
+	}
+
+	startLoop() {
+		this.lastTime = performance.now();
+		this.rafId = requestAnimationFrame((time) => this.loop(time));
 	}
 
 	loop(time) {
-		if (!this.running) return;
-		const dt = Math.min(48, time - this.lastTime);
+		if (this.paused || !this.isConnected) return;
+		const dt = Math.max(0, Math.min(48, time - this.lastTime));
 		this.lastTime = time;
 		this.acc += dt;
 		let guard = 0;
-		while (this.acc >= 1000 / 60 && guard < 3) {
-			this.acc -= 1000 / 60;
+		while (this.acc >= FRAME_MS && guard < 3) {
+			this.acc -= FRAME_MS;
 			this.fixedStep();
 			guard += 1;
 		}
-		this.draw();
+		this.draw(this.acc / FRAME_MS);
 		this.audio.update(this.state);
 		this.rafId = requestAnimationFrame((next) => this.loop(next));
 	}
 
 	fixedStep() {
 		const state = this.state;
-		if (state.mode === 'play') {
-			if (state.mario.x <= this.stuckX + 0.4) this.stuck += 1;
-			else {
-				this.stuck = 0;
-				this.stuckX = state.mario.x;
-			}
-			if (this.stuck === 110) {
-				this.driver.action = {
-					dir: 1,
-					run: true,
-					jump: 'full',
-					down: false,
-				};
-				this.driver.cooldown = 30;
-			}
-			if (this.stuck === 170) {
-				this.driver.action = {
-					dir: -1,
-					run: true,
-					jump: 'none',
-					down: false,
-				};
-				this.driver.cooldown = 18;
-			}
-		} else {
-			this.stuck = 0;
+		// Предыдущие координаты нужны только для отрисовки между тактами физики.
+		this.previousCamX = state.camX;
+		this.previousLift = this.cameraLift;
+		this.remember(state.mario);
+		for (const group of [
+			state.enemies,
+			state.items,
+			state.lifts,
+			state.shots,
+			state.hazards,
+		]) {
+			for (const actor of group) this.remember(actor);
 		}
 		const action = drive(state, this.driver);
-		step(state, state.mode === 'play' ? action : IDLE);
+		step(state, action);
+		// Сдвигаем только игровой слой. Запас сверху сглаживает начало подъёма.
+		const target = Math.max(0, 38 - state.mario.y);
+		if (state.mode === 'card' || !this.positions.has(state.mario)) {
+			this.cameraLift = 0;
+			this.popups = [];
+		} else if (!state.mario.dead)
+			this.cameraLift += (target - this.cameraLift) * 0.16;
+		this.popups = this.popups.filter((popup) => --popup.life > 0);
+		for (const popup of this.popups) popup.y -= 0.35;
 		this.consume(state.events);
 	}
 
@@ -307,192 +232,95 @@ class AutoMario extends HTMLElement {
 		}
 	}
 
-	draw() {
+	remember(actor) {
+		let position = this.positions.get(actor);
+		if (!position) {
+			position = {};
+			this.positions.set(actor, position);
+		}
+		position.x = actor.x;
+		position.y = actor.y;
+		position.h = actor.h;
+	}
+
+	interpolate(actor, alpha) {
+		const prev = this.positions.get(actor);
+		if (!prev || alpha === 1) return actor;
+		// При смене роста сохраняем точку опоры.
+		const startY =
+			actor.kind === 'piranha' || prev.h === actor.h
+				? prev.y
+				: prev.y + prev.h - actor.h;
+		return {
+			...actor,
+			x: prev.x + (actor.x - prev.x) * alpha,
+			y: startY + (actor.y - startY) * alpha,
+		};
+	}
+
+	draw(alpha = 1) {
 		const ctx = this.ctx;
 		const state = this.state;
-		if (!ctx || !state?.mario) return;
-		ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-		paintCabinet(ctx, this.width, this.height, this.background);
-		const theme = THEMES[state.theme] ?? THEMES.overworld;
-		ctx.fillStyle = theme.wash;
-		ctx.fillRect(0, this.hudHeight, this.width, this.playHeight);
-
+		if (!ctx) return;
+		const blend = this.positions.has(state.mario) ? 1 - alpha : 0;
+		const camX = state.camX + (this.previousCamX - state.camX) * blend;
+		const lift =
+			this.cameraLift + (this.previousLift - this.cameraLift) * blend;
+		ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+		ctx.clearRect(0, 0, WIDTH, HEIGHT);
+		if (this.background) {
+			ctx.fillStyle = this.background;
+			ctx.fillRect(0, 0, WIDTH, HEIGHT);
+		} else
+			drawBackdrop(ctx, {
+				theme: state.theme,
+				camX,
+				tick: state.tick - blend,
+			});
 		ctx.save();
-		ctx.beginPath();
-		ctx.rect(0, this.hudHeight, this.width, this.playHeight);
-		ctx.clip();
-		const scale = this.dpr * this.scale;
-		ctx.imageSmoothingEnabled = false;
-		ctx.setTransform(
-			scale,
-			0,
-			0,
-			scale,
-			-Math.round(state.camX * scale),
-			Math.round(this.hudHeight * this.dpr),
+		// Привязываем к пикселям холста только сетку тайлов, чтобы не было щелей.
+		ctx.translate(
+			-Math.round(camX * SCALE) / SCALE,
+			Math.round(lift * SCALE) / SCALE,
 		);
-		this.drawBackdrop(theme);
-		this.drawTiles(theme);
-		this.drawFx(theme);
+		drawTiles(ctx, state, camX);
+		// Срез растения должен совпадать с краем трубы даже при движении камеры.
+		for (const enemy of state.enemies) {
+			if (
+				enemy.kind === 'piranha' &&
+				enemy.x > camX - 32 &&
+				enemy.x < camX + WIDTH
+			)
+				drawEnemy(ctx, this.interpolate(enemy, alpha), state.tick);
+		}
+		ctx.restore();
+		ctx.save();
+		ctx.translate(-camX, lift);
+		if (state.secret)
+			drawEntrance(
+				ctx,
+				state,
+				state.mode === 'secretIn'
+					? state.modeTime / transitionDuration(state)
+					: 0,
+			);
+		this.drawFx();
 		this.drawFlag();
-		this.drawActors();
+		this.drawActors(alpha);
 		this.drawPopups();
 		ctx.restore();
-
-		ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-		this.drawHud();
 		this.drawBanner();
-	}
-
-	drawBackdrop(theme) {
-		const ctx = this.ctx;
-		const state = this.state;
-		const cam = state.camX;
-		if (state.theme === 'castle') return;
-		for (let i = 0; i < 6; i += 1) {
-			const x = i * 150 - ((cam * 0.35) % 150);
-			ctx.fillStyle =
-				state.theme === 'underground'
-					? 'rgba(167, 139, 250, 0.08)'
-					: 'rgba(148, 163, 184, 0.09)';
-			ctx.beginPath();
-			ctx.ellipse(x, 210, 54, 18, 0, 0, Math.PI * 2);
-			ctx.fill();
-		}
-		if (state.theme !== 'underground') {
-			for (let i = 0; i < 5; i += 1) {
-				const x = 30 + i * 120 - ((cam * 0.15) % 120);
-				roundRectPath(ctx, x, 28 + (i % 3) * 10, 36, 14, 7);
-				ctx.fillStyle = 'rgba(226, 232, 240, 0.08)';
-				ctx.fill();
-			}
-		}
-		if (state.theme === 'bridge' || state.theme === 'underwater') {
-			ctx.fillStyle =
-				state.theme === 'underwater'
-					? 'rgba(45, 212, 191, 0.18)'
-					: 'rgba(45, 212, 191, 0.22)';
-			ctx.fillRect(cam - 20, 228, VIEW_TILES_X * TILE + 80, 40);
-			ctx.fillStyle = theme.top;
-			ctx.globalAlpha = 0.35;
-			ctx.fillRect(cam - 20, 226, VIEW_TILES_X * TILE + 80, 3);
-			ctx.globalAlpha = 1;
-		}
-	}
-
-	drawTiles(theme) {
-		const ctx = this.ctx;
-		const state = this.state;
-		const x0 = Math.max(0, Math.floor(state.camX / TILE) - 1);
-		const x1 = Math.min(state.w - 1, x0 + VIEW_TILES_X + 3);
-		for (let ty = 0; ty < LEVEL_H; ty += 1) {
-			for (let tx = x0; tx <= x1; tx += 1) {
-				const tile = state.tiles[idx(tx, ty, state.w)];
-				if (
-					tile === Tile.Empty ||
-					tile === Tile.HiddenCoin ||
-					tile === Tile.HiddenOneUp
-				) {
-					continue;
-				}
-				const x = tx * TILE;
-				const y = ty * TILE - blockHop(state, tx, ty);
-				if (tile === Tile.Lava) {
-					ctx.fillStyle =
-						state.theme === 'bridge' ? '#0f766e' : '#fb7185';
-					ctx.globalAlpha =
-						0.85 + Math.sin(state.tick / 8 + tx) * 0.1;
-					ctx.fillRect(x, y, TILE, TILE);
-					ctx.globalAlpha = 1;
-					continue;
-				}
-				if (
-					tile === Tile.Question ||
-					tile === Tile.Mushroom ||
-					tile === Tile.Star ||
-					tile === Tile.MultiCoin
-				) {
-					paintBlock(
-						ctx,
-						x + 0.5,
-						y + 0.5,
-						TILE - 1,
-						TILE - 1,
-						FRAME.gold,
-						3,
-					);
-					ctx.fillStyle = '#0b1220';
-					ctx.font = `700 11px ${FRAME.font}`;
-					ctx.textAlign = 'center';
-					ctx.textBaseline = 'middle';
-					ctx.fillText(tile === Tile.Star ? '★' : '?', x + 8, y + 9);
-					continue;
-				}
-				if (tile === Tile.Used) {
-					paintBlock(
-						ctx,
-						x + 0.5,
-						y + 0.5,
-						TILE - 1,
-						TILE - 1,
-						'#334155',
-						3,
-					);
-					continue;
-				}
-				if (tile === Tile.Brick) {
-					paintBlock(
-						ctx,
-						x + 0.5,
-						y + 0.5,
-						TILE - 1,
-						TILE - 1,
-						theme.brick,
-						2,
-					);
-					continue;
-				}
-				if (tile === Tile.Pipe || tile === Tile.ExitPipe) {
-					const lip =
-						ty === 0 ||
-						!isSolid(state.tiles[idx(tx, ty - 1, state.w)]);
-					paintBlock(
-						ctx,
-						x + (lip ? 0 : 2),
-						y,
-						TILE - (lip ? 0 : 4),
-						TILE,
-						tile === Tile.ExitPipe ? FRAME.player : theme.pipe,
-						lip ? 4 : 2,
-					);
-					continue;
-				}
-				if (tile === Tile.Cannon) {
-					paintBlock(ctx, x + 1, y, TILE - 2, TILE, '#334155', 2);
-					ctx.fillStyle = '#0b1220';
-					ctx.fillRect(x + 4, y + 5, 8, 6);
-					continue;
-				}
-				if (tile === Tile.Platform || tile === Tile.Bridge) {
-					paintBlock(
-						ctx,
-						x,
-						y + 2,
-						TILE,
-						10,
-						tile === Tile.Bridge ? '#7f1d1d' : FRAME.player,
-						2,
-					);
-					continue;
-				}
-				ctx.fillStyle = theme.ground;
-				ctx.fillRect(x, y, TILE, TILE);
-				ctx.fillStyle = theme.top;
-				ctx.fillRect(x, y, TILE, 3);
-				ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-				ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
-			}
-		}
+		const values = [
+			state.levelId,
+			String(state.coinTotal % 100).padStart(2, '0'),
+			String(state.lives),
+			String(state.time),
+			String(state.score).padStart(6, '0'),
+		];
+		this.counters.forEach((counter, i) => {
+			if (counter.textContent !== values[i])
+				counter.textContent = values[i];
+		});
 	}
 
 	drawFlag() {
@@ -502,6 +330,9 @@ class AutoMario extends HTMLElement {
 		if (!exit) return;
 		if (exit.type === 'flag') {
 			const x = exit.x;
+			ctx.fillStyle = '#253350';
+			ctx.fillRect(x - 2, 2 * TILE, 4, (GROUND_Y - 2) * TILE);
+			paintOrb(ctx, x, 2 * TILE, 4, FRAME.gold);
 			ctx.strokeStyle = FRAME.ink;
 			ctx.lineWidth = 2;
 			ctx.beginPath();
@@ -509,24 +340,22 @@ class AutoMario extends HTMLElement {
 			ctx.lineTo(x, GROUND_Y * TILE);
 			ctx.stroke();
 			const wave = Math.sin(state.tick / 8) * 2;
-			const flagY = state.mode === 'pole' ? state.mario.y : 3 * TILE;
-			ctx.fillStyle = FRAME.gold;
+			const flagY =
+				state.mode === 'pole'
+					? state.mario.y
+					: state.mode === 'play' || state.mode === 'card'
+						? 3 * TILE
+						: GROUND_Y * TILE - 16;
+			ctx.fillStyle = '#ff4659';
 			ctx.beginPath();
 			ctx.moveTo(x, flagY);
+			ctx.lineTo(x + 22, flagY + wave);
 			ctx.lineTo(x + 16, flagY + 6 + wave);
+			ctx.lineTo(x + 22, flagY + 12 + wave);
 			ctx.lineTo(x, flagY + 12);
 			ctx.fill();
-			paintBlock(
-				ctx,
-				state.castleX,
-				GROUND_Y * TILE - 48,
-				36,
-				48,
-				'#334155',
-				3,
-			);
-			ctx.fillStyle = '#0b1220';
-			ctx.fillRect(state.castleX + 12, GROUND_Y * TILE - 22, 12, 22);
+			if (state.castleX - 64 < state.camX + WIDTH)
+				drawCastle(ctx, state.castleX, state.tick);
 			return;
 		}
 		if (exit.type === 'axe' && !state.exitDone) {
@@ -544,19 +373,19 @@ class AutoMario extends HTMLElement {
 		}
 	}
 
-	drawFx(theme) {
+	drawFx() {
 		const ctx = this.ctx;
 		for (const fx of this.state.fx ?? []) {
 			if (fx.kind === 'coin') {
 				const spin = Math.abs(Math.cos(fx.age * 0.55));
-				paintOrb(ctx, fx.x + 4, fx.y + 5, 1.5 + spin * 5.5, FRAME.gold);
+				drawCoin(ctx, fx.x + 4, fx.y + 5, spin);
 				continue;
 			}
 			if (fx.kind !== 'shard') continue;
 			ctx.save();
 			ctx.translate(fx.x + 4, fx.y + 4);
 			ctx.rotate(fx.rot || 0);
-			ctx.fillStyle = theme.brick;
+			ctx.fillStyle = '#b95741';
 			ctx.fillRect(-4, -3, 8, 6);
 			ctx.fillStyle = 'rgba(255,255,255,0.38)';
 			ctx.fillRect(-4, -3, 8, 2);
@@ -564,18 +393,57 @@ class AutoMario extends HTMLElement {
 		}
 	}
 
-	drawActors() {
+	drawActors(alpha) {
 		const state = this.state;
-		for (const lift of state.lifts) {
-			paintBlock(this.ctx, lift.x, lift.y, lift.w, lift.h, FRAME.gold, 3);
+		for (const platform of state.lifts) {
+			const lift = this.interpolate(platform, alpha);
+			if (state.theme === 'sky')
+				drawCloud(this.ctx, lift.x, lift.y, lift.w);
+			else
+				paintBlock(
+					this.ctx,
+					lift.x,
+					lift.y,
+					lift.w,
+					lift.h,
+					FRAME.gold,
+					3,
+				);
 		}
-		for (const item of state.items) this.drawItem(item);
-		for (const hazard of state.hazards) this.drawHazard(hazard);
-		for (const enemy of state.enemies) this.drawEnemy(enemy);
+		const visible = (actor) =>
+			actor.x >= state.camX - 80 && actor.x <= state.camX + WIDTH + 80;
+		for (const item of state.items)
+			if (visible(item)) this.drawItem(this.interpolate(item, alpha));
+		for (const hazard of state.hazards)
+			if (visible(hazard))
+				this.drawHazard(this.interpolate(hazard, alpha));
+		for (const enemy of state.enemies)
+			if (enemy.kind !== 'piranha' && visible(enemy))
+				drawEnemy(this.ctx, this.interpolate(enemy, alpha), state.tick);
 		for (const shot of state.shots) {
-			drawActor(this.ctx, 'fireball', shot);
+			drawActor(this.ctx, 'fireball', this.interpolate(shot, alpha));
 		}
-		this.drawMario();
+		const mario = this.interpolate(state.mario, alpha);
+		if (state.exit?.type === 'flag') {
+			if (state.mode === 'tally' || state.mode === 'clear') return;
+			if (state.mode === 'walkoff') {
+				const feet = mario.y + mario.h;
+				const x = mario.x + mario.w / 2;
+				const depth = Math.max(0, 1 - (state.castleX - x) / 13);
+				if (depth > 0) {
+					this.ctx.save();
+					this.ctx.translate(x, feet);
+					const scale = 1 - depth * 0.52;
+					this.ctx.scale(scale, scale);
+					this.ctx.translate(-x, -feet);
+					this.ctx.globalAlpha = 1 - depth * depth;
+					this.drawMario(mario);
+					this.ctx.restore();
+					return;
+				}
+			}
+		}
+		this.drawMario(mario);
 	}
 
 	drawItem(item) {
@@ -583,7 +451,7 @@ class AutoMario extends HTMLElement {
 		if (item.kind === 'coin') {
 			const spin =
 				0.35 + Math.abs(Math.sin(this.state.tick / 7 + item.x)) * 0.65;
-			paintOrb(ctx, item.x + 6, item.y + 8, 6 * spin + 1, FRAME.gold);
+			drawCoin(ctx, item.x + 6, item.y + 8, spin);
 			return;
 		}
 		if (item.kind === 'mushroom' || item.kind === 'oneup') {
@@ -626,84 +494,60 @@ class AutoMario extends HTMLElement {
 			drawActor(ctx, 'hammer', hazard, { flip: hazard.vx < 0 });
 		}
 		if (hazard.kind === 'lakitu' && hazard.respawn <= 0) {
-			drawActor(ctx, 'lakitu', hazard);
+			drawEnemy(ctx, hazard, this.state.tick);
 		}
 	}
 
-	drawEnemy(enemy) {
+	drawMario(mario) {
 		const ctx = this.ctx;
-		const flip = enemy.dir < 0;
-		if (enemy.kind === 'goomba') {
-			drawActor(ctx, enemy.squish > 0 ? 'goombaFlat' : 'goomba', enemy);
-			return;
-		}
-		if (
-			enemy.kind === 'koopa' ||
-			enemy.kind === 'buzzy' ||
-			enemy.kind === 'paratroopa'
-		) {
-			if (enemy.kind === 'paratroopa' && enemy.winged !== false) {
-				ctx.fillStyle = PALETTE.W;
-				ctx.fillRect(enemy.x - 3, enemy.y + 8, 5, 3);
-				ctx.fillRect(enemy.x + enemy.w - 2, enemy.y + 8, 5, 3);
+		const { mode, modeTime, secret, exit } = this.state;
+		const transition = mode === 'secretIn' || mode === 'secretOut';
+		if (transition) {
+			ctx.save();
+			const t = modeTime / transitionDuration(this.state);
+			const gate = mode === 'secretIn' ? secret : exit;
+			const x = gate.x + (gate.w - mario.w) / 2;
+			const approach = Math.min(1, t * 3);
+			mario = { ...mario, x: mario.x + (x - mario.x) * approach };
+			if (gate.vine) {
+				mario.y -= (mario.y + mario.h) * Math.max(0, (t - 0.18) / 0.82);
+				mario.dir = Math.floor(modeTime / 8) % 2 ? 1 : -1;
+			} else {
+				const rim =
+					gate === secret
+						? gate.y
+						: gate.y + (gate.mode === 'overlap' ? 20 : 2);
+				mario.y +=
+					(rim - mario.h - mario.y) * approach +
+					(mario.h + 2) * Math.max(0, (t - 0.33) / 0.6);
+				ctx.beginPath();
+				ctx.rect(mario.x - 10, rim - HEIGHT, mario.w + 20, HEIGHT);
+				ctx.clip();
 			}
-			const replace =
-				enemy.kind === 'buzzy'
-					? { G: '#5a5a5a', g: '#2e2e2e', Y: '#d8d8d8' }
-					: enemy.red
-						? { G: PALETTE.R, g: PALETTE.r, Y: PALETTE.Y }
-						: null;
-			drawActor(ctx, 'koopa', enemy, { flip, replace });
-			return;
 		}
-		if (enemy.kind === 'shell') {
-			drawActor(ctx, 'shell', enemy);
-			return;
-		}
-		if (enemy.kind === 'piranha' && enemy.exposed) {
-			drawActor(ctx, 'piranha', enemy);
-			return;
-		}
-		if (enemy.kind === 'bowser') {
-			drawActor(ctx, 'bowser', enemy, { flip: enemy.dir > 0 });
-			return;
-		}
-		if (enemy.kind === 'hammerbro') {
-			drawActor(ctx, 'bro', enemy, { flip });
-			return;
-		}
-		if (enemy.kind === 'cheep' || enemy.kind === 'jumpcheep') {
-			drawActor(ctx, 'cheep', enemy, {
-				flip,
-				replace: enemy.kind === 'jumpcheep' ? { R: PALETTE.G } : null,
-			});
-			return;
-		}
-		if (enemy.kind === 'blooper') {
-			drawActor(ctx, 'blooper', enemy);
-			return;
-		}
-		if (enemy.kind === 'bullet') {
-			drawActor(ctx, 'bullet', enemy, { flip });
-			return;
-		}
-		if (enemy.kind === 'spiny' || enemy.kind === 'spinyfly') {
-			drawActor(ctx, 'spiny', enemy, { flip });
-		}
-	}
-
-	drawMario() {
-		const ctx = this.ctx;
-		const mario = this.state.mario;
 		const blink =
 			mario.invuln > 0 && Math.floor(this.state.tick / 4) % 2 === 0;
 		if (blink && !mario.dead) ctx.globalAlpha = 0.45;
 		const tall = mario.form !== 'small';
-		const walking =
-			!mario.dead &&
-			mario.onGround &&
-			Math.abs(mario.vx) > 0.2 &&
-			Math.floor(this.state.tick / 6) % 2 === 1;
+		const grounded = mario.onGround || this.state.mode === 'walkoff';
+		const stepping =
+			grounded &&
+			(Math.abs(mario.vx) > 0.2 || this.state.mode === 'walkoff') &&
+			Math.floor(mario.x / 10) % 2 === 1;
+		if (grounded && !mario.dead && !transition) {
+			ctx.fillStyle = '#1f153a52';
+			ctx.beginPath();
+			ctx.ellipse(
+				mario.x + mario.w / 2,
+				mario.y + mario.h,
+				9,
+				1.8,
+				0,
+				0,
+				Math.PI * 2,
+			);
+			ctx.fill();
+		}
 		let replace = null;
 		if (mario.star > 0) {
 			const cycle = [
@@ -715,27 +559,24 @@ class AutoMario extends HTMLElement {
 		} else if (mario.form === 'fire') {
 			replace = FIRE_SUIT;
 		}
-		drawActor(
-			ctx,
-			tall ? 'marioBig' : 'marioSmall',
-			{ ...mario, y: mario.y + (walking ? -1 : 0) },
-			{
-				flip: mario.dir < 0,
-				flipY: Boolean(mario.dead),
-				replace,
-			},
-		);
+		drawActor(ctx, tall ? 'marioBig' : 'marioSmall', mario, {
+			flip: mario.dir < 0,
+			flipY: Boolean(mario.dead),
+			pose: stepping ? 'step' : !grounded && !mario.dead ? 'jump' : '',
+			replace,
+		});
 		if (mario.form === 'fire' && mario.fireCd > 8 && !mario.dead) {
 			const left = mario.dir < 0;
 			ctx.fillStyle = FIRE_SUIT.R;
 			ctx.fillRect(
-				Math.round(mario.x + (left ? -4 : mario.w)),
-				Math.round(mario.y + mario.h * 0.42),
+				mario.x + (left ? -4 : mario.w),
+				mario.y + mario.h * 0.42,
 				4,
 				3,
 			);
 		}
 		ctx.globalAlpha = 1;
+		if (transition) ctx.restore();
 	}
 
 	drawPopups() {
@@ -743,67 +584,60 @@ class AutoMario extends HTMLElement {
 		ctx.font = `700 8px ${FRAME.font}`;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
-		this.popups = this.popups.filter((popup) => popup.life > 0);
+
 		for (const popup of this.popups) {
-			popup.life -= 1;
-			popup.y -= 0.35;
 			ctx.globalAlpha = Math.max(0, popup.life / 42);
-			ctx.fillStyle = FRAME.ink;
+			ctx.fillStyle = '#22213b';
+			ctx.lineWidth = 2;
+			ctx.strokeStyle = ctx.fillStyle;
+			ctx.strokeText(popup.text, popup.x, popup.y);
+			ctx.fillStyle = '#fffde7';
 			ctx.fillText(popup.text, popup.x, popup.y);
 		}
 		ctx.globalAlpha = 1;
 	}
 
-	drawHud() {
-		const ctx = this.ctx;
-		const state = this.state;
-		const hud = this.hudHeight;
-		ctx.fillStyle = FRAME.hud;
-		ctx.fillRect(0, 0, this.width, hud);
-		ctx.strokeStyle = FRAME.line;
-		ctx.lineWidth = 1;
-		ctx.beginPath();
-		ctx.moveTo(0, hud + 0.5);
-		ctx.lineTo(this.width, hud + 0.5);
-		ctx.stroke();
-
-		const fontSize = Math.max(10, Math.round(hud * 0.42));
-		ctx.font = `${fontSize}px ${FRAME.font}`;
-		ctx.textBaseline = 'middle';
-		ctx.textAlign = 'left';
-		const y = hud * 0.52;
-		ctx.fillStyle = '#7dd3fc';
-		ctx.fillText('MARIO', 10, y);
-		const coins = String(state.coinTotal % 100).padStart(2, '0');
-		const narrow = this.width < 560;
-		const parts = narrow
-			? [
-					`${state.world}-${state.stage}`,
-					`¤${coins}`,
-					`×${state.lives}`,
-					`${state.time}`,
-				]
-			: [
-					`W ${state.world}-${state.stage}`,
-					`¤ ${coins}`,
-					`SCORE ${String(state.score).padStart(6, '0')}`,
-					`× ${state.lives}`,
-					`TIME ${state.time}`,
-				];
-		ctx.fillStyle = FRAME.ink;
-		let x = 10 + ctx.measureText('MARIO').width + 16;
-		const reserve = 78;
-		for (const part of parts) {
-			const width = ctx.measureText(part).width;
-			if (x + width > this.width - reserve) break;
-			ctx.fillText(part, x, y);
-			x += width + 14;
-		}
-	}
-
 	drawBanner() {
 		const state = this.state;
 		const mode = state.mode;
+		const ctx = this.ctx;
+		if (mode === 'secretIn' || mode === 'secretOut') {
+			ctx.save();
+			ctx.globalAlpha = Math.max(
+				0,
+				(state.modeTime / transitionDuration(state)) * 5 - 4,
+			);
+			ctx.fillStyle = '#111833';
+			ctx.fillRect(0, 0, WIDTH, HEIGHT);
+			ctx.restore();
+			return;
+		}
+		if (state.home && mode === 'play') {
+			const names = {
+				sky: 'Облака',
+				underground: 'Тайник',
+				underwater: 'Лагуна',
+			};
+			ctx.save();
+			ctx.fillStyle = '#101935dc';
+			ctx.beginPath();
+			ctx.roundRect(WIDTH / 2 - 39, 7, 78, 16, 8);
+			ctx.fill();
+			ctx.fillStyle = '#fff4bc';
+			ctx.font = 'bold 9px ' + FRAME.font;
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText(
+				'★ ' +
+					names[state.theme] +
+					'  +' +
+					(state.coinTotal - state.bonusStart),
+				WIDTH / 2,
+				15.5,
+			);
+			ctx.restore();
+			return;
+		}
 		if (
 			mode !== 'card' &&
 			mode !== 'gameover' &&
@@ -812,9 +646,8 @@ class AutoMario extends HTMLElement {
 		) {
 			return;
 		}
-		const ctx = this.ctx;
-		ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-		ctx.fillRect(0, this.hudHeight, this.width, this.playHeight);
+		ctx.fillStyle = 'rgba(2, 6, 23, 0.28)';
+		ctx.fillRect(0, 0, WIDTH, HEIGHT);
 		let title = `WORLD ${state.world}-${state.stage}`;
 		let detail = '';
 		if (mode === 'gameover') title = 'GAME OVER';
@@ -823,23 +656,19 @@ class AutoMario extends HTMLElement {
 			detail = '8-4';
 		}
 		if (mode === 'clear') title = 'COURSE CLEAR';
+		ctx.fillStyle = 'rgba(16, 25, 50, 0.93)';
+		ctx.beginPath();
+		ctx.roundRect(WIDTH / 2 - 88, HEIGHT / 2 - 24, 176, 48, 9);
+		ctx.fill();
 		ctx.fillStyle = FRAME.ink;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
-		ctx.font = `700 ${Math.max(16, Math.round(this.width * 0.04))}px ${FRAME.font}`;
-		ctx.fillText(
-			title,
-			this.width / 2,
-			this.hudHeight + this.playHeight * 0.46,
-		);
+		ctx.font = `700 ${Math.max(16, Math.round(WIDTH * 0.04))}px ${FRAME.font}`;
+		ctx.fillText(title, WIDTH / 2, HEIGHT * (detail ? 0.46 : 0.5));
 		if (detail) {
 			ctx.fillStyle = FRAME.gold;
-			ctx.font = `${Math.max(12, Math.round(this.width * 0.028))}px ${FRAME.font}`;
-			ctx.fillText(
-				detail,
-				this.width / 2,
-				this.hudHeight + this.playHeight * 0.58,
-			);
+			ctx.font = `${Math.max(12, Math.round(WIDTH * 0.028))}px ${FRAME.font}`;
+			ctx.fillText(detail, WIDTH / 2, HEIGHT * 0.58);
 		}
 		ctx.textAlign = 'left';
 	}
