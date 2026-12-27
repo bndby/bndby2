@@ -19,18 +19,19 @@ hide:
 - LinkedIn: [linkedin.com/in/bndby](https://linkedin.com/in/bndby)
 - GitHub: [github.com/bndby](https://github.com/bndby)
 
-Software Engineer с 20+ годами в веб-разработке. Основная специализация: React/TypeScript, высоконагруженные UI, производительность и кроссплатформенные интерфейсы. Последние годы работаю в игровой индустрии (Lesta Games, Wargaming).
+Software Engineer с 20+ годами опыта разработки приложений под различные платформы. Основная специализация: веб и мобайл, высоконагруженные UI, производительность и кроссплатформенные интерфейсы. Последние годы работаю в игровой индустрии (Lesta Games, Wargaming).
 
 ## Профессиональный опыт {#experience}
 
 ### ![Lesta Games](./lesta.jpg){ width="28" height="28" class="nolightbox" align="absmiddle"} Lesta Games / <small>Август 2022 — настоящее время</small>
 
 <script type="module" src="./game-frame.js"></script>
+
 <auto-tanks size="220"></auto-tanks><script type="module" src="./auto-tanks.js"></script>
 
 _Software Engineer_
 
-- Разработка и поддержка UI для игры "Мир танков" (React, TypeScript, Coherent Gameface)
+- Разработка и поддержка UI для игры "Мир танков" (React, TypeScript, Coherent Gameface, Python)
 - Реализация новых продуктовых функций в связке с backend и дизайном
 - Оптимизация производительности интерфейса в игровом клиенте
 
@@ -42,7 +43,7 @@ _Software Engineer_
 
 _Software Engineer_
 
-- Разработка адаптивных интерфейсов для World of Tanks (React, Vue, Coherent Gameface)
+- Разработка адаптивных интерфейсов для World of Tanks (React, Vue, Coherent Gameface, Python)
 - Создание кроссплатформенных UI-компонентов для интеграции с игровым клиентом
 - Улучшение UX через оптимизацию и A/B-тестирование
 
