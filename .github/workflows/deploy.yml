@@ -21,4 +21,5 @@ jobs:
             - name: Deploy to GitHub Pages
               run: properdocs gh-deploy --force
             - name: Notify IndexNow
+              timeout-minutes: 6
               run: python scripts/indexnow.py
