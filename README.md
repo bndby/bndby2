@@ -34,4 +34,6 @@ properdocs serve
 
 ## Файлы для поиска и агентов
 
-Сборка публикует `llms.txt`, `llms-full.txt`, `feed.xml` и markdown-копию каждой страницы (`index.md` рядом с HTML). В HTML есть ссылки `rel="alternate"` на markdown и `rel="describedby"` на `llms.txt`. Sitemap берёт `lastmod` из даты последнего изменения исходников в git.
+Сборка публикует `llms.txt`, `llms-full.txt`, `feed.xml`, `webmcp-catalog.json` и markdown-копию каждой страницы (`index.md` рядом с HTML). В HTML есть ссылки `rel="alternate"` на markdown и `rel="describedby"` на `llms.txt`. Sitemap берёт `lastmod` из даты последнего изменения исходников в git.
+
+Скрипт `/webmcp.js` регистрирует WebMCP-инструменты страницы: поиск переводов, профиль, проекты, текущую статью и переход по сайту. Он поддерживает `window.toolManager` и пробный `document.modelContext`.
