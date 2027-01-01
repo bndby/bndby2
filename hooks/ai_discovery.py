@@ -1,7 +1,7 @@
 """Build-time discovery layer for search engines and AI agents.
 
 Generates JSON-LD, markdown copies, llms.txt, RSS, honest sitemap dates,
-and visible source notes. Does not invent translator commentary.
+visible source notes, and a WebMCP catalog. Does not invent translator commentary.
 """
 
 from __future__ import annotations
@@ -25,10 +25,124 @@ PERSON_NAME = "Юрий Бондаренко"
 PERSON_ID = "https://bnd.by/#person"
 WEBSITE_ID = "https://bnd.by/#website"
 EMAIL = "info@bnd.by"
+PHONE = "+375 29 715-90-66"
+PHONE_TEL = "+375297159066"
 SAME_AS = [
     "https://github.com/bndby",
     "https://www.linkedin.com/in/bndby/",
     "https://getmentor.dev/mentor/iuriy-bondarenko-4234",
+]
+PROFILE = {
+    "name": PERSON_NAME,
+    "title": "Software Engineer",
+    "summary": (
+        "Software Engineer с 20+ годами опыта разработки приложений под различные "
+        "платформы. Основная специализация: веб и мобайл, высоконагруженные UI, "
+        "производительность и кроссплатформенные интерфейсы. Последние годы работает "
+        "в игровой индустрии (Lesta Games, Wargaming)."
+    ),
+    "skills": [
+        "JavaScript",
+        "TypeScript",
+        "Python",
+        "Node.js",
+        "PHP",
+        "React",
+        "Vue",
+        "Angular",
+        "HTML5",
+        "CSS3",
+        "Coherent Gameface",
+        "Webpack",
+        "Vite",
+        "Rspack",
+        "Git",
+        "MySQL",
+        "WAI-ARIA",
+    ],
+    "experience": [
+        {
+            "company": "Lesta Games",
+            "period": "Август 2022 — настоящее время",
+            "role": "Software Engineer",
+        },
+        {
+            "company": "Wargaming",
+            "period": "Май 2020 — Август 2022",
+            "role": "Software Engineer",
+        },
+        {
+            "company": "BN Studio",
+            "period": "Апрель 2017 — Май 2020",
+            "role": "Software Engineer",
+        },
+        {
+            "company": "Клен, Creative People, Студия Артемия Лебедева",
+            "period": "2006 — 2017",
+            "role": "Software Engineer",
+        },
+    ],
+    "cv_url": "https://bnd.by/cv/",
+    "home_url": SITE_URL,
+}
+PROJECTS = [
+    {
+        "name": "Доки",
+        "description": "Справочники по HTML+CSS, Typescript, Angular, React, React Native, PWA, NodeJS и XSLT.",
+        "links": [
+            {"label": "HTML+CSS", "url": "https://hcdev.ru/"},
+            {"label": "Typescript", "url": "https://scriptdev.ru/"},
+            {"label": "Angular", "url": "https://angdev.ru/"},
+            {"label": "React", "url": "https://reactdev.ru/"},
+            {"label": "React Native", "url": "https://reactnativedev.ru/"},
+            {"label": "PWA", "url": "https://pwadev.ru/"},
+            {"label": "NodeJS", "url": "https://nodejsdev.ru/"},
+            {"label": "XSLT", "url": "https://xsltdev.ru/"},
+        ],
+    },
+    {
+        "name": "Фуфломицины",
+        "description": "Приложения для проверки псевдо-лекарств.",
+        "links": [
+            {"label": "PWA", "url": "https://fuflomycin.ru/"},
+            {
+                "label": "Android",
+                "url": "https://play.google.com/store/apps/details?id=com.fuflomycin_rn&hl=ru",
+            },
+            {"label": "Github", "url": "https://github.com/fuflomycin"},
+        ],
+    },
+    {
+        "name": "Игральные кубики",
+        "description": "Приложения для бросков игральных костей.",
+        "links": [
+            {
+                "label": "Android",
+                "url": "https://play.google.com/store/apps/details?id=by.bnd.kubiki",
+            },
+            {"label": "PWA", "url": "https://kubiki.pages.dev/"},
+            {"label": "Github", "url": "https://github.com/bndby/kubiki"},
+        ],
+    },
+    {
+        "name": "Opennext Cloudflare PWA",
+        "description": (
+            "Демонстрация возможностей PWA-приложений на базе OpenNext "
+            "и воркеров Cloudflare."
+        ),
+        "links": [
+            {"label": "PWA", "url": "https://opennext-pwa.bnd.workers.dev/"},
+            {"label": "Github", "url": "https://github.com/bndby/opennext-pwa"},
+        ],
+    },
+    {
+        "name": "use-server-sent-event",
+        "description": "React hook для обработки Server-Sent Events (SSE).",
+        "links": [
+            {"label": "NPM", "url": "https://www.npmjs.com/package/use-server-sent-event"},
+            {"label": "Github", "url": "https://github.com/bndby/use-server-sent-event"},
+        ],
+    },
 ]
 
 CATEGORY_DESCRIPTIONS = {
@@ -131,6 +245,7 @@ def on_post_build(config):
     _write_llms(site_dir, pages, posts)
     _write_feed(site_dir, posts)
     _rewrite_sitemap(site_dir, pages)
+    _write_webmcp_catalog(site_dir, pages, posts)
     _write_redirect(site_dir)
     log.info("AI discovery files written for %s pages", len(pages))
 
@@ -608,6 +723,7 @@ def _rewrite_html(output: str, page, record: dict[str, Any]) -> str:
         f'<link rel="alternate" type="text/markdown" href="{html.escape(record["markdown_url"], quote=True)}">',
         '<link rel="alternate" type="application/rss+xml" title="Переводы Юрия Бондаренко" href="https://bnd.by/feed.xml">',
         '<link rel="describedby" href="https://bnd.by/llms.txt">',
+        '<script src="/webmcp.js"></script>',
     ]
     if record["kind"] == "post" and record.get("date"):
         links.append(
@@ -772,6 +888,73 @@ def _write_llms(site_dir: Path, pages: list[dict[str, Any]], posts: list[dict[st
             full.append("---")
             full.append("")
     site_dir.joinpath("llms-full.txt").write_text("\n".join(full).strip() + "\n", encoding="utf-8")
+
+
+def _catalog_category(record: dict[str, Any]) -> str | None:
+    src = record.get("src") or ""
+    if src.startswith("posts/"):
+        folder = _post_category_dir(src)
+        return folder or None
+    category = record.get("category")
+    if category == "квант":
+        return "quantum"
+    return category
+
+
+def _write_webmcp_catalog(
+    site_dir: Path, pages: list[dict[str, Any]], posts: list[dict[str, Any]]
+) -> None:
+    catalog_posts = []
+    for post in posts:
+        catalog_posts.append(
+            {
+                "title": post.get("heading") or post.get("title"),
+                "url": post["canonical"],
+                "markdown_url": post["markdown_url"],
+                "description": post.get("description") or "",
+                "category": _catalog_category(post),
+                "date": post.get("date"),
+                "modified": post.get("modified"),
+            }
+        )
+
+    catalog_pages = []
+    for page in pages:
+        if page["kind"] not in ("home", "cv", "category", "post"):
+            continue
+        catalog_pages.append(
+            {
+                "title": page.get("heading") or page.get("title"),
+                "url": page["canonical"],
+                "markdown_url": page["markdown_url"],
+                "description": page.get("description") or "",
+                "kind": page["kind"],
+                "category": _catalog_category(page),
+            }
+        )
+
+    payload = {
+        "site": SITE_URL,
+        "profile": {
+            **PROFILE,
+            "contact": {
+                "email": EMAIL,
+                "phone": PHONE,
+                "phone_tel": PHONE_TEL,
+                "linkedin": "https://www.linkedin.com/in/bndby/",
+                "github": "https://github.com/bndby",
+                "getmentor": "https://getmentor.dev/mentor/iuriy-bondarenko-4234",
+                "boosty": "https://boosty.to/bndby",
+            },
+        },
+        "projects": PROJECTS,
+        "pages": catalog_pages,
+        "posts": catalog_posts,
+    }
+    site_dir.joinpath("webmcp-catalog.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def _write_feed(site_dir: Path, posts: list[dict[str, Any]]) -> None:
